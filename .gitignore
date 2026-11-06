@@ -1,0 +1,20 @@
+# Secrets
+data/config.txt
+data/config.txt.bak
+
+# User data
+data/users.txt
+
+# Build files
+build/
+cmake-build-*/
+*.exe
+*.obj
+*.o
+*.dll
+*.pdb
+
+# IDE
+.vs/
+.vscode/
+*.bak
