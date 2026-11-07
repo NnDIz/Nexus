@@ -1,9 +1,10 @@
-﻿services:
+﻿
+services:
   weatherbot:
     build: .
     container_name: weatherbot
     restart: unless-stopped
-    environment:
-      BOT_TOKEN: ${BOT_TOKEN}
+    env_file:
+      - .env
     volumes:
       - ./data:/app/data
