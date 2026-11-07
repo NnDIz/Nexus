@@ -18,3 +18,4 @@ cmake-build-*/
 .vs/
 .vscode/
 *.bak
+.env

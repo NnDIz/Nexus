@@ -1,4 +1,4 @@
-﻿#include "WeatherAPI.h"
+#include "WeatherAPI.h"
 #include "../utils/HttpClient.h"
 
 #include <nlohmann/json.hpp>

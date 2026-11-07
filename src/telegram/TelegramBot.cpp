@@ -1,4 +1,4 @@
-﻿#include "TelegramBot.h"
+#include "TelegramBot.h"
 #include "../utils/HttpClient.h"
 #include "../weather/WeatherAPI.h"
 

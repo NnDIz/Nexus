@@ -1,9 +1,13 @@
-﻿#include <iostream>
+
+
+#include <iostream>
 #include "telegram/TelegramBot.h"
 #include "utils/Config.h"
 
 int main()
-{
+{     
+        std::cout << std::unitbuf;
+
     std::string token = Config::loadToken();
 
     if (token.empty())
