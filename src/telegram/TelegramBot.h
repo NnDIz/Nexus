@@ -1,54 +1,54 @@
-#pragma once
+﻿#pragma once
 
 #include <string>
-#include <map>
 
-struct UserSettings
-{
-    std::string city = "Moscow";
-    bool notifications = false;
-    std::string notificationTime = "09:00";
-    std::string lastNotificationDate;
-};
+#include "../handlers/MessageHandler.h"
+#include "TelegramAPI.h"
+#include "UpdateHandler.h"
+
+class UserRepository;
+class WeatherService;
+class WeatherModule;
+class ReminderService;
 
 class TelegramBot
 {
-    std::string token;
+private:
+    TelegramAPI telegramAPI;
+    UpdateHandler updateHandler;
+    MessageHandler messageHandler;
+
+    UserRepository& userRepository;
+    WeatherService& weatherService;
+    WeatherModule& weatherModule;
+    ReminderService& reminderService;
+
     long long lastUpdateId = 0;
-    std::map<long long, UserSettings> users;
-
-    std::string getUpdates();
-
-    void processUpdates(const std::string&);
 
     void sendMessage(
-        long long,
-        const std::string&
+        long long id,
+        const std::string& text
     );
 
     void sendKeyboard(
-        long long,
-        const std::string&,
-        const std::string&
+        long long id,
+        const std::string& text,
+        const std::string& keyboardJson
     );
-
-    void loadUsers();
-    void saveUsers();
-
-    UserSettings& getUser(long long id);
 
     void handleText(
-        long long,
-        const std::string&
+        long long id,
+        const std::string& text
     );
 
-    void checkNotifications();
-
 public:
-    explicit TelegramBot(
-        const std::string& botToken
+    TelegramBot(
+        const std::string& botToken,
+        UserRepository& userRepository,
+        WeatherService& weatherService,
+        WeatherModule& weatherModule,
+        ReminderService& reminderService
     );
 
     void start();
 };
-

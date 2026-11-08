@@ -1,5 +1,6 @@
 #include "HttpClient.h"
-
+#include "Config.h"
+#include "Logger.h"
 #include <array>
 #include <cstdio>
 #include <cstdlib>
@@ -37,15 +38,14 @@ static std::string routeTelegram(const std::string& url)
     if (url.compare(0, prefix.size(), prefix) != 0)
         return url;
 
-    const char* proxy = std::getenv("PROXY_URL");
-    if (!proxy || !*proxy)
+    std::string base = Config::loadProxyUrl();
+
+    if (base.empty())
         return url;
 
     const auto slash = url.find('/', prefix.size());
     if (slash == std::string::npos)
         return url;
-
-    std::string base = proxy;
     while (!base.empty() && base.back() == '/')
         base.pop_back();
 
@@ -66,15 +66,16 @@ static std::string runCurl(
 
     if (isTelegram)
     {
-        const char* secret = std::getenv("PROXY_SECRET");
-        if (!secret || !*secret)
+        const std::string secret = Config::loadProxySecret();
+
+        if (secret.empty())
         {
-            std::fprintf(stderr, "PROXY_SECRET is missing\n");
+            Logger::error("PROXY_SECRET is missing");
             return "";
         }
 
         command += " -H " +
-            shellQuote(std::string("X-Proxy-Secret: ") + secret);
+            shellQuote("X-Proxy-Secret: " + secret);
     }
 
     if (data)
