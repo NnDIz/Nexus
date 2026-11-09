@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 
 #include <string>
 #include <functional>
@@ -11,7 +11,7 @@ class ReminderService
 {
 public:
     using SendCallback =
-        std::function<void(long long, const std::string&)>;
+        std::function<bool(long long, const std::string&)>;
 
     ReminderService(
         UserRepository& userRepository,

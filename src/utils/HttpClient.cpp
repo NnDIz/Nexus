@@ -19,6 +19,20 @@
 
 static std::string shellQuote(const std::string& value)
 {
+#ifdef _WIN32
+    std::string result = "\"";
+    for (char c : value)
+    {
+        if (c == '"')
+            result += "\\\"";
+        else if (c == '%')
+            result += "%%";
+        else
+            result += c;
+    }
+    result += "\"";
+    return result;
+#else
     std::string result = "'";
     for (char c : value)
     {
@@ -29,6 +43,7 @@ static std::string shellQuote(const std::string& value)
     }
     result += "'";
     return result;
+#endif
 }
 
 static std::string routeTelegram(const std::string& url)
@@ -81,7 +96,7 @@ static std::string runCurl(
     if (data)
     {
         command += " -X POST";
-        command += " -H 'Content-Type: application/x-www-form-urlencoded'";
+        command += " -H " + shellQuote("Content-Type: application/x-www-form-urlencoded");
         command += " --data-binary " + shellQuote(*data);
     }
 

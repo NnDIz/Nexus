@@ -19,3 +19,6 @@ cmake-build-*/
 .vscode/
 *.bak
 .env
+
+# Schedule data
+data/schedule.json

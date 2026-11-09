@@ -1,8 +1,10 @@
-﻿#pragma once
+
+#pragma once
 
 #include <string>
+#include <map>
 
-#include "../handlers/MessageHandler.h"
+#include "../navigation/MenuManager.h"
 #include "TelegramAPI.h"
 #include "UpdateHandler.h"
 
@@ -10,25 +12,26 @@ class UserRepository;
 class WeatherService;
 class WeatherModule;
 class ReminderService;
+class ScheduleModule;
 
 class TelegramBot
 {
 private:
     TelegramAPI telegramAPI;
     UpdateHandler updateHandler;
-    MessageHandler messageHandler;
 
     UserRepository& userRepository;
     WeatherService& weatherService;
     WeatherModule& weatherModule;
     ReminderService& reminderService;
+    ScheduleModule& scheduleModule;
 
     long long lastUpdateId = 0;
 
-    void sendMessage(
-        long long id,
-        const std::string& text
-    );
+    std::map<long long, MenuState> menuStates;
+    std::map<long long, MenuState> returnStates;
+
+    bool sendMessage(long long id, const std::string& text);
 
     void sendKeyboard(
         long long id,
@@ -36,10 +39,13 @@ private:
         const std::string& keyboardJson
     );
 
-    void handleText(
+    void showMenu(
         long long id,
-        const std::string& text
+        MenuState state,
+        const std::string& message
     );
+
+    void handleText(long long id, const std::string& text);
 
 public:
     TelegramBot(
@@ -47,7 +53,8 @@ public:
         UserRepository& userRepository,
         WeatherService& weatherService,
         WeatherModule& weatherModule,
-        ReminderService& reminderService
+        ReminderService& reminderService,
+        ScheduleModule& scheduleModule
     );
 
     void start();

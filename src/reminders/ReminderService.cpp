@@ -1,6 +1,7 @@
-﻿#include "ReminderService.h"
+#include "ReminderService.h"
 #include "../repositories/UserRepository.h"
 #include "../weather/WeatherService.h"
+#include "../utils/Logger.h"
 
 #include <ctime>
 
@@ -62,14 +63,31 @@ void ReminderService::check(const SendCallback& sendMessage)
             user.lastNotificationDate != currentDate
         )
         {
-            sendMessage(
-                id,
-                "🔔 Доброе утро!\n\n" +
-                weatherService.getCurrent(user.city)
-            );
-
-            user.lastNotificationDate = currentDate;
-            changed = true;
+            try
+            {
+                if (sendMessage &&
+                    sendMessage(
+                        id,
+                        "🔔 Доброе утро!\n\n" +
+                        weatherService.getCurrent(user.city)
+                    ))
+                {
+                    user.lastNotificationDate = currentDate;
+                    changed = true;
+                }
+                else
+                {
+                    Logger::warning(
+                        "Reminder delivery failed for user " + std::to_string(id)
+                    );
+                }
+            }
+            catch (const std::exception& e)
+            {
+                Logger::error(
+                    std::string("Reminder delivery exception: ") + e.what()
+                );
+            }
         }
     }
 

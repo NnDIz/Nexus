@@ -1,4 +1,4 @@
-﻿#include "WeatherAPI.h"
+#include "WeatherAPI.h"
 #include "../utils/HttpClient.h"
 #include "../utils/Logger.h"
 #include <nlohmann/json.hpp>
@@ -8,35 +8,39 @@
 
 using json = nlohmann::json;
 
-
 static std::string cond(int c)
 {
-    if (c == 0)  return "РЇСЃРЅРѕ";
-    if (c <= 3)  return "РћР±Р»Р°С‡РЅРѕ";
-    if (c <= 48) return "РўСѓРјР°РЅ";
-    if (c <= 57) return "РњРѕСЂРѕСЃСЊ";
-    if (c <= 67) return "Р”РѕР¶РґСЊ";
-    if (c <= 77) return "РЎРЅРµРі";
-    if (c <= 82) return "Р›РёРІРµРЅСЊ";
-    if (c <= 99) return "Р“СЂРѕР·Р°";
+    if (c == 0) return "Ясно";
+    if (c >= 1 && c <= 3) return "Облачно";
+    if (c == 45 || c == 48) return "Туман";
+    if (c >= 51 && c <= 55) return "Морось";
+    if (c == 56 || c == 57) return "Переохлаждённая морось";
+    if (c >= 61 && c <= 65) return "Дождь";
+    if (c == 66 || c == 67) return "Переохлаждённый дождь";
+    if (c >= 71 && c <= 75) return "Снег";
+    if (c == 77) return "Снежная крупа";
+    if (c >= 80 && c <= 82) return "Ливень";
+    if (c == 85 || c == 86) return "Снегопад";
+    if (c == 95 || c == 96 || c == 99) return "Гроза";
 
-    return "РќРµРёР·РІРµСЃС‚РЅРѕ";
+    return "Неизвестно";
 }
-
 
 static std::string icon(int c)
 {
-    if (c == 0)  return "вЂпёЏ";
-    if (c <= 3)  return "в›…";
-    if (c <= 48) return "рџЊ«пёЏ";
-    if (c <= 67) return "рџЊ§пёЏ";
-    if (c <= 77) return "вќ„пёЏ";
-    if (c <= 82) return "рџЊ§пёЏ";
-    if (c <= 99) return "в›€пёЏ";
+    if (c == 0) return "☀️";
+    if (c == 1 || c == 2) return "🌤";
+    if (c == 3) return "☁️";
+    if (c == 45 || c == 48) return "🌫️";
+    if (c >= 51 && c <= 57) return "🌦️";
+    if (c >= 61 && c <= 67) return "🌧️";
+    if (c >= 71 && c <= 77) return "❄️";
+    if (c >= 80 && c <= 82) return "🌧️";
+    if (c == 85 || c == 86) return "🌨️";
+    if (c == 95 || c == 96 || c == 99) return "⛈️";
 
-    return "рџЊ¤пёЏ";
+    return "🌡️";
 }
-
 
 static bool locate(
     const std::string& city,
@@ -49,30 +53,18 @@ static bool locate(
         urlEncode(city) +
         "&count=1&language=ru&format=json";
 
-    std::string r =
-        HttpClient::get(u);
+    std::string r = HttpClient::get(u);
 
     try
     {
-        auto j =
-            json::parse(r);
+        auto j = json::parse(r);
 
-        if (
-            !j.contains("results") ||
-            j["results"].empty()
-        )
-        {
+        if (!j.contains("results") || j["results"].empty())
             return false;
-        }
 
-        lat =
-            j["results"][0]["latitude"];
-
-        lon =
-            j["results"][0]["longitude"];
-
-        name =
-            j["results"][0]["name"];
+        lat = j["results"][0]["latitude"];
+        lon = j["results"][0]["longitude"];
+        name = j["results"][0]["name"];
 
         return true;
     }
@@ -82,17 +74,13 @@ static bool locate(
     }
 }
 
-
-std::string WeatherAPI::getWeather(
-    const std::string& city)
+std::string WeatherAPI::getWeather(const std::string& city)
 {
     double lat, lon;
     std::string name;
 
     if (!locate(city, lat, lon, name))
-    {
-        return "вќЊ Р“РѕСЂРѕРґ РЅРµ РЅР°Р№РґРµРЅ: " + city;
-    }
+        return "❌ Город не найден: " + city;
 
     std::string u =
         "https://api.open-meteo.com/v1/forecast?latitude=" +
@@ -103,88 +91,51 @@ std::string WeatherAPI::getWeather(
 
     try
     {
-        auto j =
-            json::parse(
-                HttpClient::get(u)
-            );
+        auto j = json::parse(HttpClient::get(u));
+        auto& c = j["current"];
 
-        auto& c =
-            j["current"];
-
-        double t =
-            c["temperature_2m"];
-
-        double f =
-            c["apparent_temperature"];
-
-        double w =
-            c["wind_speed_10m"];
-
-        int h =
-            c["relative_humidity_2m"];
-
-        int code =
-            c["weather_code"];
+        double t = c["temperature_2m"];
+        double f = c["apparent_temperature"];
+        double w = c["wind_speed_10m"];
+        int h = c["relative_humidity_2m"];
+        int code = c["weather_code"];
 
         std::ostringstream o;
 
-        o
-            << icon(code)
-            << " "
-            << name
-            << "\n\n";
+        o << icon(code) << " " << name << "\n\n";
 
-        o
-            << "рџЊЎ РўРµРјРїРµСЂР°С‚СѓСЂР°: "
-            << std::showpos
-            << std::fixed
-            << std::setprecision(1)
-            << t
-            << " В°C\n";
+        o << "🌡️ Температура: "
+          << std::showpos << std::fixed << std::setprecision(1)
+          << t << " °C\n";
 
-        o
-            << "рџҐ¶ РћС‰СѓС‰Р°РµС‚СЃСЏ РєР°Рє: "
-            << f
-            << " В°C\n";
+        o << "🥶 Ощущается как: "
+          << f << " °C\n";
 
-        o
-            << "в›… РЎРѕСЃС‚РѕСЏРЅРёРµ: "
-            << cond(code)
-            << "\n";
+        o << "🌥️ Состояние: "
+          << cond(code) << "\n";
 
-        o
-            << "рџ’§ Р’Р»Р°Р¶РЅРѕСЃС‚СЊ: "
-            << std::noshowpos
-            << h
-            << "%\n";
+        o << "💧 Влажность: "
+          << std::noshowpos << h << "%\n";
 
-        o
-            << "рџ’Ё Р’РµС‚РµСЂ: "
-            << w
-            << " РєРј/С‡";
+        o << "💨 Ветер: "
+          << w << " км/ч";
 
         return o.str();
     }
     catch (const std::exception& e)
     {
         Logger::error(std::string("Weather JSON error: ") + e.what());
-
-        return
-            "вќЊ РћС€РёР±РєР° РѕР±СЂР°Р±РѕС‚РєРё РґР°РЅРЅС‹С… Рѕ РїРѕРіРѕРґРµ.";
+        return "❌ Ошибка обработки данных о погоде.";
     }
 }
 
-
-std::string WeatherAPI::getForecast(
-    const std::string& city)
+std::string WeatherAPI::getForecast(const std::string& city)
 {
     double lat, lon;
     std::string name;
 
     if (!locate(city, lat, lon, name))
-    {
-        return "вќЊ Р“РѕСЂРѕРґ РЅРµ РЅР°Р№РґРµРЅ: " + city;
-    }
+        return "❌ Город не найден: " + city;
 
     std::string u =
         "https://api.open-meteo.com/v1/forecast?latitude=" +
@@ -195,69 +146,41 @@ std::string WeatherAPI::getForecast(
 
     try
     {
-        auto j =
-            json::parse(
-                HttpClient::get(u)
-            );
-
-        auto& d =
-            j["daily"];
+        auto j = json::parse(HttpClient::get(u));
+        auto& d = j["daily"];
 
         std::ostringstream o;
 
-        o
-            << "рџ“… РџСЂРѕРіРЅРѕР· вЂ” "
-            << name
-            << "\n\n";
+        o << "📅 Прогноз — " << name << "\n\n";
 
-        for (size_t i = 0;
-             i < d["time"].size();
-             ++i)
+        for (size_t i = 0; i < d["time"].size(); ++i)
         {
-            o
-                << icon(
-                    d["weather_code"][i]
-                )
-                << " "
-                << d["time"][i]
-                << " вЂ” "
-                << cond(
-                    d["weather_code"][i]
-                )
-                << "\n";
+            o << icon(d["weather_code"][i]) << " "
+              << d["time"][i] << " — "
+              << cond(d["weather_code"][i]) << "\n";
 
-            o
-                << "   рџЊЎ "
-                << std::showpos
-                << std::fixed
-                << std::setprecision(1)
-                << d["temperature_2m_min"][i].get<double>()
-                << " ... "
-                << d["temperature_2m_max"][i].get<double>()
-                << " В°C\n";
+            o << "   🌡️ "
+              << std::showpos << std::fixed << std::setprecision(1)
+              << d["temperature_2m_min"][i].get<double>()
+              << " ... "
+              << d["temperature_2m_max"][i].get<double>()
+              << " °C\n";
 
-            o
-                << "   рџЊ§ РћСЃР°РґРєРё: "
-                << std::noshowpos
-                << d["precipitation_probability_max"][i]
-                << "%\n";
+            o << "   🌧️ Осадки: "
+              << std::noshowpos
+              << d["precipitation_probability_max"][i]
+              << "%\n";
 
-            o
-                << "   рџ’Ё Р’РµС‚РµСЂ РґРѕ: "
-                << d["wind_speed_10m_max"][i]
-                << " РєРј/С‡\n\n";
+            o << "   💨 Ветер до: "
+              << d["wind_speed_10m_max"][i]
+              << " км/ч\n\n";
         }
 
         return o.str();
     }
     catch (const std::exception& e)
     {
-        Logger::error(
-            std::string("Forecast JSON error: ") + e.what()
-        );
-
-        return
-            "вќЊ РћС€РёР±РєР° РѕР±СЂР°Р±РѕС‚РєРё РїСЂРѕРіРЅРѕР·Р°.";
+        Logger::error(std::string("Forecast JSON error: ") + e.what());
+        return "❌ Ошибка обработки прогноза.";
     }
 }
-
