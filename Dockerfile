@@ -15,4 +15,4 @@ RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && \
 
 RUN mkdir -p /app/data
 
-CMD ["./build/WeatherBot"]
+CMD ["./build/Nexus"]

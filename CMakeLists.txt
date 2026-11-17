@@ -1,11 +1,11 @@
 ﻿cmake_minimum_required(VERSION 3.20)
 
-project(WeatherBot)
+project(Nexus)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-add_executable(WeatherBot
+add_executable(Nexus
     src/main.cpp
 
     src/app/Application.cpp
@@ -33,10 +33,10 @@ add_executable(WeatherBot
     src/navigation/MenuManager.cpp
 )
 
-target_include_directories(WeatherBot PRIVATE
+target_include_directories(Nexus PRIVATE
     ${CMAKE_SOURCE_DIR}/libs
 )
 
 if(MSVC)
-    target_compile_options(WeatherBot PRIVATE /utf-8)
+    target_compile_options(Nexus PRIVATE /utf-8)
 endif()
