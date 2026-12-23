@@ -69,13 +69,16 @@ std::string makeCurlConfig(const std::string& url, const std::string* data)
     config += "silent\nshow-error\nlocation\nmax-time = 30\n";
     config += "url = " + curlConfigQuote(url) + "\n";
 
-    if (url.rfind("https://api.telegram.org/bot", 0) == 0)
+    // routeTelegram() has already rewritten Telegram URLs when a proxy is configured.
+    // Therefore inspect the proxy setting, not the rewritten URL, to decide whether
+    // the proxy authentication header is required. Direct Telegram calls need no secret.
+    if (!Config::loadProxyUrl().empty())
     {
         const std::string secret = Config::loadProxySecret();
         if (secret.empty())
         {
-            Logger::error("PROXY_SECRET is missing");
-            throw std::runtime_error("PROXY_SECRET is missing");
+            Logger::error("PROXY_SECRET is required when PROXY_URL is configured");
+            throw std::runtime_error("PROXY_SECRET is required when PROXY_URL is configured");
         }
         config += "header = " + curlConfigQuote("X-Proxy-Secret: " + secret) + "\n";
     }
