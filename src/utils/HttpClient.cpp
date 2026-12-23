@@ -33,15 +33,18 @@ std::string routeTelegram(const std::string& url)
     std::string base = Config::loadProxyUrl();
     if (base.empty())
         return url;
+    if (base.rfind("https://", 0) != 0)
+        throw std::invalid_argument("Telegram proxy URL must use HTTPS");
 
-    const auto slash = url.find('/', prefix.size());
-    if (slash == std::string::npos)
+    // Replace only the Telegram host. Preserve the full /bot<TOKEN>/method path.
+    const auto hostEnd = url.find('/', std::string("https://").size());
+    if (hostEnd == std::string::npos)
         return url;
 
     while (!base.empty() && base.back() == '/')
         base.pop_back();
 
-    return base + url.substr(slash);
+    return base + url.substr(hostEnd);
 }
 
 std::string curlConfigQuote(const std::string& value)
