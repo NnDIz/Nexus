@@ -60,8 +60,11 @@ std::string curlConfigQuote(const std::string& value)
     return result;
 }
 
-std::string makeCurlConfig(const std::string& url, const std::string* data)
+std::string makeCurlConfig(const std::string& originalUrl, const std::string* data)
 {
+    const std::string telegramPrefix = "https://api.telegram.org/bot";
+    const bool telegramRequest = originalUrl.compare(0, telegramPrefix.size(), telegramPrefix) == 0;
+    const std::string url = routeTelegram(originalUrl);
     if (url.rfind("https://", 0) != 0 && url.rfind("http://", 0) != 0)
         throw std::invalid_argument("Only HTTP and HTTPS URLs are allowed");
 
@@ -280,12 +283,10 @@ std::string urlEncode(const std::string& value)
 
 std::string HttpClient::get(const std::string& url)
 {
-    const auto routedUrl = routeTelegram(url);
-    return runCurl(makeCurlConfig(routedUrl, nullptr));
+    return runCurl(makeCurlConfig(url, nullptr));
 }
 
 std::string HttpClient::post(const std::string& url, const std::string& data)
 {
-    const auto routedUrl = routeTelegram(url);
-    return runCurl(makeCurlConfig(routedUrl, &data));
+    return runCurl(makeCurlConfig(url, &data));
 }
