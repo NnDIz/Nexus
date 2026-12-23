@@ -40,6 +40,6 @@ Ensure `curl` is installed and available on PATH before starting the executable.
 
 ## Current limitations
 
-- The HTTP transport currently invokes the external `curl` executable. Treat this as a known security and portability limitation; do not pass untrusted shell-controlled input into request URLs or form bodies.
+- The HTTP transport launches `curl` directly without a command shell. Request configuration, including the proxy secret and bot-token URL, is passed through a private stdin pipe rather than process arguments. Keep `curl` installed and available on PATH.
 - CI currently verifies compilation on Linux and Windows. It does not validate Telegram credentials, proxy behavior, or live API integration.
 - Keep secrets out of source control and rotate any token that may have been committed.
