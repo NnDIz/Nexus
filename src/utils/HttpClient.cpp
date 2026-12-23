@@ -2,6 +2,7 @@
 #include "Config.h"
 #include "Logger.h"
 
+#include <algorithm>
 #include <array>
 #include <stdexcept>
 #include <string>
@@ -89,19 +90,6 @@ std::string makeCurlConfig(const std::string& url, const std::string* data)
 }
 
 #ifdef _WIN32
-std::wstring utf8ToWide(const std::string& value)
-{
-    if (value.empty()) return {};
-    const int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS,
-        value.data(), static_cast<int>(value.size()), nullptr, 0);
-    if (length <= 0)
-        throw std::runtime_error("Unable to convert curl configuration to UTF-16");
-    std::wstring result(static_cast<size_t>(length), L'\\0');
-    if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, value.data(),
-            static_cast<int>(value.size()), result.data(), length) != length)
-        throw std::runtime_error("Unable to convert curl configuration to UTF-16");
-    return result;
-}
 
 std::string runCurl(const std::string& config)
 {
