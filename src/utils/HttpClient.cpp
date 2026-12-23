@@ -6,7 +6,6 @@
 #include <array>
 #include <stdexcept>
 #include <string>
-#include <vector>
 
 #ifdef _WIN32
 #ifndef NOMINMAX
@@ -62,8 +61,6 @@ std::string curlConfigQuote(const std::string& value)
 
 std::string makeCurlConfig(const std::string& originalUrl, const std::string* data)
 {
-    const std::string telegramPrefix = "https://api.telegram.org/bot";
-    const bool telegramRequest = originalUrl.compare(0, telegramPrefix.size(), telegramPrefix) == 0;
     const std::string url = routeTelegram(originalUrl);
     if (url.rfind("https://", 0) != 0 && url.rfind("http://", 0) != 0)
         throw std::invalid_argument("Only HTTP and HTTPS URLs are allowed");
