@@ -83,3 +83,26 @@ vm.runInContext("restoreTrashItem('" + noteTrashId + "')", trashContext);
 assert.equal(trashContext.db.trash.length, 1, 'ID collision must not destroy trashed record');
 assert.match(trashContext.lastToast, /ID/);
 console.log('Nexus trash/restore tests passed');
+
+const activityStart = html.indexOf('function nexusActivityLabel');
+const activityEnd = html.indexOf('function renderTrash()', activityStart);
+assert.ok(activityStart >= 0 && activityEnd > activityStart, 'Activity helpers must exist');
+const activityContext = {
+  nexusValidData(value) { return !!value && typeof value === 'object' && !Array.isArray(value) && ['diary','tasks','events','notes','reminders','money','projects','trash','activity'].every(k => value[k] === undefined || Array.isArray(value[k])); },
+  Date, JSON, Array, Object, Map, Set, String
+};
+vm.createContext(activityContext);
+vm.runInContext(html.slice(activityStart, activityEnd), activityContext);
+const base = {diary:[],tasks:[{id:'t1',title:'Old'}],events:[],notes:[],reminders:[],money:[],projects:[],trash:[],activity:[]};
+const next = {diary:[{id:'d1',title:'New diary'}],tasks:[{id:'t1',title:'Changed'}],events:[],notes:[],reminders:[],money:[],projects:[],trash:[{trashId:'tr1',kind:'projects',label:'Project · P',item:{id:'p1',title:'P'}}],activity:[]};
+const events = activityContext.nexusBuildActivityEvents(base,next);
+assert.ok(events.some(x=>x.action==='created'&&x.entityId==='d1'), 'New records must be logged');
+assert.ok(events.some(x=>x.action==='updated'&&x.entityId==='t1'), 'Edited records must be logged');
+assert.ok(events.some(x=>x.action==='deleted'&&x.entityId==='t1')===false, 'Existing records must not be logged as deleted');
+const restoreBefore = {...next, trash:[{trashId:'tr2',kind:'notes',label:'Note',item:{id:'n1',title:'N'}}]};
+const restoreAfter = {...next, trash:[], notes:[{id:'n1',title:'N'}]};
+const restoreEvents = activityContext.nexusBuildActivityEvents(restoreBefore,restoreAfter);
+assert.ok(restoreEvents.some(x=>x.action==='restored'&&x.entityId==='n1'), 'Restores must be logged');
+const permanentEvents = activityContext.nexusBuildActivityEvents(restoreBefore,{...restoreBefore,trash:[]});
+assert.ok(permanentEvents.some(x=>x.action==='permanently_deleted'), 'Permanent deletion must be logged');
+console.log('Nexus activity log tests passed');
