@@ -2,65 +2,81 @@
 
 ## Goal
 
-Move the primary Nexus experience from Telegram to a private, responsive web application while preserving the existing C++ project and its working domain logic. Telegram may remain an optional notification channel during the transition; it is not the primary UI.
+Move the primary Nexus experience from Telegram to a private, responsive web application. Keep the existing C++ bot available until the web replacement is verified. The website may also grow beyond the old bot, but new features must not be mislabeled as old-bot parity.
 
 ## Repository audit (2026-12-27)
 
-The current default branch is a C++17 Telegram bot. Confirmed source areas:
+The C++17 source was inspected directly. The old bot's verified behavior is:
 
-- Weather: geocoding and current conditions / five-day forecast through Open-Meteo.
-- Schedule: calendar generation and per-user events with JSON file persistence.
-- User settings: city, notification toggle, notification time, last notification date, stored in a local text file.
-- Reminders: scheduled daily weather notification based on user settings.
-- Telegram navigation and command handling.
+- Weather: city geocoding, current conditions and five-day forecast through Open-Meteo.
+- User preferences: city, weather-notification toggle, notification time and last-notification date.
+- Daily weather notification: the bot checks once per second in its polling loop and sends when the user's enabled time matches; it records one successful delivery per local date.
+- Schedule: month calendar, today's events, lookup by date and multi-step event creation; data is persisted in JSON.
+- Week view is a placeholder.
+- The Reminders, Tasks, Notes and Help menu states are placeholders.
+- Steam, calculator, converter, music, AI and timezone actions are placeholders or explicitly marked as coming soon.
+- The schedule repository has a remove method, but the Telegram schedule flow does not expose a user-facing delete command.
 
-The menu contains entries for Tasks, Notes, Steam, calculator, converter, music, and AI, but menu entries alone do not prove that these features are implemented. They must be audited individually before being represented as working web features.
+The current web prototype adds a diary, task manager, notes, finance ledger, projects and event deletion. Those are new web capabilities, not migrated implementations from the old bot.
 
 ## Migration rules
 
-1. Preserve the existing `main` branch and Telegram bot while the web replacement is built on `web-migration`.
-2. Do not copy secrets, bot tokens, proxy secrets, or ignored runtime data into Git.
-3. Do not claim user data has been migrated: `data/users.txt`, `data/schedule.json`, and `data/config.txt` are ignored runtime files and are not present in the repository snapshot.
-4. Replace Telegram-specific UI flows with web pages and API operations; retain business rules where practical.
-5. Use authenticated, per-user storage. Never expose service-role keys in browser code.
-6. Keep Telegram notifications optional until web notifications and scheduled jobs are verified.
+1. Preserve `main` and the old bot while developing on `web-migration`.
+2. Never commit bot tokens, proxy secrets, service-role keys or ignored runtime data.
+3. Do not claim legacy data is migrated. `data/users.txt`, `data/schedule.json` and `data/config.txt` are ignored runtime files and are absent from the repository snapshot.
+4. Port only verified behavior as parity. Label new capabilities as web additions.
+5. Use authenticated, per-user storage with row-level security.
+6. Do not switch production hosting or disable Telegram until acceptance checks pass.
 
 ## Target architecture
 
-- Frontend: responsive web application, installable as a PWA after core flows are stable.
-- Authentication and database: Supabase Auth + Postgres with row-level security.
-- Server-side operations: Supabase Edge Functions or a small backend for scheduled reminders and integrations.
-- Existing C++ code: reference implementation during migration; extract/rewrite tested business rules rather than trying to run a Telegram UI inside the website.
-- Hosting: static frontend hosting initially; no VPS required for the frontend.
+- Frontend: responsive web application, then installable PWA.
+- Identity and database: Supabase Auth + Postgres + RLS.
+- Server-side jobs: scheduled Edge Function or equivalent for reminders and integrations.
+- Existing C++ code: behavior reference during migration.
+- Static frontend hosting: no personal VPS required for the website itself.
 
 ## Delivery phases
 
 ### Phase 0 — inventory and safety
 - [x] Create isolated `web-migration` branch.
 - [x] Confirm repository is private and branch is based on `main`.
-- [x] Record confirmed implemented modules and known menu placeholders.
-- [ ] Inspect all remaining source/header files and build dependencies.
-- [ ] Determine whether the user has local runtime data to export from the previous host.
+- [x] Audit C++ source and distinguish implemented features from menu placeholders.
+- [x] Record the old runtime data formats and migration dependency.
+- [ ] Recover/export old runtime data if a backup is available.
 
 ### Phase 1 — web foundation
-- [ ] Add responsive app shell, navigation, login and protected routes.
-- [ ] Add Supabase schema and row-level security policies.
-- [ ] Add environment variable template without real secrets.
-- [ ] Add deployment configuration and health checks.
+- [x] Create initial responsive web prototype.
+- [x] Add proposed Supabase schema for profiles, schedule, diary, tasks, notes, reminders, finances and projects.
+- [x] Add owner-only RLS policies for all user-owned tables.
+- [ ] Apply migration to an actual Supabase project.
+- [ ] Add sign-in, session handling and protected application access.
+- [ ] Replace localStorage persistence with authenticated database operations.
 
 ### Phase 2 — feature parity
-- [ ] Weather: city settings, current weather, forecast.
-- [ ] Schedule: month calendar, today/week views, create/delete events.
-- [ ] Reminders: settings and scheduled reminder delivery.
-- [ ] Help/about and user settings.
-- [ ] Audit Tasks, Notes and Other menu entries; implement only after confirming expected behavior.
+- [x] Weather: city selection, current conditions and five-day forecast in web prototype.
+- [x] Schedule: month view, today/date view, create and delete in web prototype.
+- [ ] Confirm parity details against the C++ date/time and validation rules.
+- [ ] Move daily weather notifications from page timers to a server-side scheduler.
+- [ ] Add reliable notification delivery and timezone handling.
+- [ ] Add backup/restore that covers cloud data.
 
-### Phase 3 — data migration and verification
-- [ ] Provide an import tool for user settings and schedule JSON if source files can be recovered.
-- [ ] Verify per-user isolation, backup/restore and timezone behavior.
-- [ ] Test mobile Safari and desktop browsers.
-- [ ] Keep Telegram bot available until web parity is accepted.
+### Phase 3 — verification and release
+- [ ] Import old user settings and schedule JSON if recovered.
+- [ ] Test RLS isolation with two separate accounts.
+- [ ] Test CRUD, validation, timezones and daylight-saving transitions.
+- [ ] Test iOS Safari and desktop browsers.
+- [ ] Add automated tests and deployment checks.
+- [ ] Review feature parity and obtain user acceptance before switching the primary entry point.
+
+## Current blockers
+
+- No Supabase project URL or anon key has been provided/configured. The schema is committed but not applied.
+- Legacy runtime data is not present in Git.
+- The frontend still uses browser localStorage.
+- Browser notification timers stop when the page is closed.
+- The web prototype has not passed automated or real-device testing.
 
 ## Acceptance criteria
 
-The migration is complete only when each confirmed working feature is available in the website, data is stored persistently and securely, mobile and desktop flows are tested, scheduled reminders work without a permanently running personal machine, and there is a tested backup/export path.
+Nexus is ready to replace the bot only when verified old-bot behavior exists in the website, records persist securely and sync across devices, reminders work while the browser is closed, backup/restore is tested, legacy data is imported where available, and mobile/desktop tests pass.
