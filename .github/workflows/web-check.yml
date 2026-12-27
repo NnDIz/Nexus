@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "sw.js"
       - "manifest.webmanifest"
+      - "tests/**"
       - "supabase/migrations/**"
       - ".github/workflows/web-check.yml"
   pull_request:
