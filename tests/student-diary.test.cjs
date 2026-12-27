@@ -17,12 +17,12 @@ const statsSource=html.match(/function studyStats\(lessons\)\s*\{[\s\S]*?\n\}/);
 const openSource=html.match(/function studyOpenWorkItems\(lessons\)\s*\{[\s\S]*?\n\}/);
 const scheduleSource=html.match(/function studyScheduleIsValid\(item\)\s*\{[\s\S]*?\n\}/);
 const weekSource=html.match(/function studyWeekIsValid\(w\)\s*\{[\s\S]*?\n\}/);
-const entrySource=html.match(/function studyWeekEntryIsValid\(x,weeks=[\s\S]*?\)\s*\{[\s\S]*?\n\}/);
+const entrySource=html.match(/function studyWeekEntryIsValid\(x,weeks\)\s*\{[\s\S]*?\n\}/);\nconst rangeSource=html.match(/function studyRangeDates\(start,end\)\s*\{[\s\S]*?\n\}/);
 const lessonSource=html.match(/function studyLessonIsValid\(item\)\s*\{[\s\S]*?\n\}/);
-assert.ok(statsSource&&openSource&&scheduleSource&&lessonSource&&weekSource&&entrySource,'Study validation and statistics helpers must exist');
+assert.ok(statsSource&&openSource&&scheduleSource&&lessonSource&&weekSource&&entrySource&&rangeSource,'Study validation and statistics helpers must exist');
 const context={Array,Number,String,Math};
 vm.createContext(context);
-vm.runInContext([statsSource[0],openSource[0],scheduleSource[0],lessonSource[0],weekSource[0],entrySource[0]].join('\n'),context);
+vm.runInContext([statsSource[0],openSource[0],scheduleSource[0],lessonSource[0],rangeSource[0],weekSource[0],entrySource[0]].join('\n'),context);
 
 const stats=context.studyStats([
  {grade:'5',attendance:'present',homework:'Read',homeworkStatus:'assigned',workTitle:'Lab',workStatus:'new'},
