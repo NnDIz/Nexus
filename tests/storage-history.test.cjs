@@ -117,7 +117,7 @@ console.log('Nexus project relationship tests passed');
 const importStart = html.indexOf('function importData(e)');
 const importEnd = html.indexOf('function clearData()', importStart);
 assert.ok(importStart >= 0 && importEnd > importStart, 'Backup import handler must exist');
-const importStorage = new Map([['nexus.web.v1', JSON.stringify({ diary: [{ id: 'keep' }], tasks: [], events: [], notes: [], reminders: [], money: [], projects: [] })]]);
+const importStorage = new Map([['nexus.web.v1', JSON.stringify({ diary: [{ id: 'keep' }], tasks: [], events: [], notes: [], reminders: [], money: [], projects: [], studySchedule: [], studyLessons: [] })]]);
 const importLocalStorage = {
   getItem: k => importStorage.has(k) ? importStorage.get(k) : null,
   setItem: (k, v) => importStorage.set(k, String(v)),
@@ -130,7 +130,7 @@ const importContext = {
   nexusDataFromBackup: parsed => {
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Файл должен содержать объект JSON');
     const data = parsed.app === 'Nexus' && parsed.data ? parsed.data : parsed;
-    if (!['diary','tasks','events','notes','reminders','money','projects','trash','activity'].every(k => data[k] === undefined || Array.isArray(data[k]))) throw new Error('Структура файла не похожа на резервную копию Nexus');
+    if (!['diary','tasks','events','notes','reminders','money','projects','trash','activity','studySchedule','studyLessons'].every(k => data[k] === undefined || Array.isArray(data[k]))) throw new Error('Структура файла не похожа на резервную копию Nexus');
     return data;
   },
   nexusSaveSnapshot() { importContext.snapshotCalls = (importContext.snapshotCalls || 0) + 1; },
@@ -143,7 +143,7 @@ const importContext = {
 vm.createContext(importContext);
 vm.runInContext(html.slice(importStart, importEnd), importContext);
 const inputFor = content => ({ target: { files: [{ content, size: Buffer.byteLength(content), name: 'backup.json' }], value: 'backup.json' } });
-vm.runInContext("importData(" + JSON.stringify(inputFor(JSON.stringify({ diary: [{ id: 'imported' }], tasks: [], events: [], notes: [], reminders: [], money: [], projects: [] }))) + ")", importContext);
+vm.runInContext("importData(" + JSON.stringify(inputFor(JSON.stringify({ diary: [{ id: 'imported' }], tasks: [], events: [], notes: [], reminders: [], money: [], projects: [], studySchedule: [{ id: 'lesson1' }], studyLessons: [{ id: 'log1' }] }))) + ")", importContext);
 assert.equal(importContext.db.diary[0].id, 'imported', 'Valid backup must be imported');
 assert.equal(importContext.snapshotCalls, 1, 'Current data must be snapshotted before import');
 assert.match(importContext.lastToast, /импортирована/);
@@ -172,3 +172,41 @@ console.log('Nexus backup import validation tests passed');
 
 const webEntry = fs.readFileSync('web/index.html', 'utf8');
 assert.ok(webEntry.includes("location.replace('../')"), 'Legacy web path must redirect to the canonical app');
+
+// Student diary acceptance checks
+const studyHtml = html;
+for (const id of ['studyDate','studyLessonNo','studySubject','studyTopic','studyAttendanceStatus','studyAbsenceReason','studyGrade','studyGradeType','studyHomework','studyHomeworkDue','studyHomeworkStatus','studyWorkTitle','studyWorkStatus','studyNotes','studyScheduleDay','studyScheduleSubject','studyScheduleStart','studyScheduleEnd','studyLessonList','studyOpenHomework','studyOpenWorks']) {
+  assert.ok(studyHtml.includes('id="'+id+'"'), 'Student diary control must exist: '+id);
+}
+for (const fn of ['studySaveLesson','studySaveSchedule','studyStats','studyOpenWorkItems','studyRender','studyEditLesson','studySetHomework','studySetWork']) {
+  assert.ok(studyHtml.includes('function '+fn+'('), 'Student diary function must exist: '+fn);
+}
+assert.ok(studyHtml.includes("'studySchedule','studyLessons'"), 'Student diary arrays must be validated and preserved in backups');
+const extractFunction = name => {
+  const match = studyHtml.match(new RegExp('function '+name+'\\([^)]*\\)\\s*\\{([\\s\\S]*?)\\n\\}'));
+  assert.ok(match, 'Could not extract '+name);
+  return 'function '+name+'('+ (name==='studyStats'?'lessons':name==='studyOpenWorkItems'?'lessons':'item') +'){'+match[1]+'\n}';
+};
+const studyContext = {Array, Number, String, Math};
+vm.createContext(studyContext);
+const statsSource = studyHtml.match(/function studyStats\\(lessons\\)\\s*\\{[\\s\\S]*?\\n\\}/);
+const openSource = studyHtml.match(/function studyOpenWorkItems\\(lessons\\)\\s*\\{[\\s\\S]*?\\n\\}/);
+assert.ok(statsSource && openSource, 'Study statistics helpers must be available');
+vm.runInContext(statsSource[0]+';'+openSource[0], studyContext);
+const stats = studyContext.studyStats([
+ {grade:'5',attendance:'present',homework:'Read',homeworkStatus:'assigned',workTitle:'Lab',workStatus:'new'},
+ {grade:'4',attendance:'late',homework:'Essay',homeworkStatus:'submitted'},
+ {grade:'3',attendance:'absent',absenceReason:'illness'},
+ {grade:'5',attendance:'excused',absenceReason:'official'}
+]);
+assert.equal(stats.total,4);
+assert.equal(stats.average,4.25);
+assert.equal(stats.attendance,67, 'Excused absences must not count against attendance');
+assert.equal(stats.openHomework,1);
+assert.equal(stats.openWorks,1);
+assert.equal(studyContext.studyOpenWorkItems([
+ {homework:'Read',homeworkStatus:'assigned'},
+ {homework:'Done',homeworkStatus:'submitted'},
+ {workTitle:'Lab',workStatus:'new'}
+]).length,2);
+console.log('Nexus student diary tests passed');
