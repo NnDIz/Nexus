@@ -5,6 +5,8 @@ on:
     branches: [web-migration]
     paths:
       - "index.html"
+      - "sw.js"
+      - "manifest.webmanifest"
       - ".github/workflows/web-check.yml"
   pull_request:
     branches: [web-migration]
