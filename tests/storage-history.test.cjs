@@ -134,7 +134,7 @@ const importContext = {
     return data;
   },
   nexusSaveSnapshot() { importContext.snapshotCalls = (importContext.snapshotCalls || 0) + 1; },
-  save() { importLocalStorage.setItem('nexus.web.v1', JSON.stringify(importContext.db)); return true; },
+  save() { if (importContext.failSave) return false; importLocalStorage.setItem('nexus.web.v1', JSON.stringify(importContext.db)); return true; },
   renderAll() {},
   toast(message) { importContext.lastToast = message; },
   FileReader: class { readAsText(file) { this.result = file.content; this.onload(); } },
@@ -156,6 +156,18 @@ assert.match(importContext.lastToast, /Структура файла/);
 const stableBeforeBadJson = importContext.db;
 vm.runInContext("importData(" + JSON.stringify(inputFor('{broken json')) + ")", importContext);
 assert.equal(importContext.db, stableBeforeBadJson, 'Invalid JSON must not replace current data');
+
+const stableBeforeFailedSave = importContext.db;
+const rawBeforeFailedSave = importLocalStorage.getItem('nexus.web.v1');
+importContext.failSave = true;
+importContext.importData(inputFor(JSON.stringify({ diary: [{ id: 'not-saved' }], tasks: [], events: [], notes: [], reminders: [], money: [], projects: [] })));
+assert.equal(importContext.db, stableBeforeFailedSave, 'Failed storage write must restore the in-memory workspace');
+assert.equal(importLocalStorage.getItem('nexus.web.v1'), rawBeforeFailedSave, 'Failed storage write must preserve the previous stored workspace');
+importContext.failSave = false;
+
+importContext.importData({ target: { files: [{ content: '', size: 5 * 1024 * 1024 + 1 }], value: 'large.json' } });
+assert.equal(importContext.db, stableBeforeFailedSave, 'Oversized backup must not replace current data');
+assert.match(importContext.lastToast, /5 МБ/, 'Oversized backup must show a clear size warning');
 console.log('Nexus backup import validation tests passed');
 
 const webEntry = fs.readFileSync('web/index.html', 'utf8');
