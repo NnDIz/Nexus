@@ -35,10 +35,16 @@ The current application uses browser `localStorage` synchronously because the ex
 
 ## Branch and release policy
 
-- Development continues on `web-migration`.
-- Do not modify `main` or switch production until acceptance tests pass.
-- Existing C++ source files are retained as historical material only.
+- The web application is now merged into `main` (PR #2, squash merge).
+- `main` is the canonical application branch; future changes should use pull requests into `main`.
+- Existing C++ source files are retained as historical material; the Telegram bot is excluded from the web product.
 - Never claim real-device compatibility before it is implemented and tested.
+
+## Current release state
+
+- Student diary and local-first Nexus workspace are merged into `main`.
+- Repository CI passes for JavaScript syntax, service worker, manifest, storage/recovery/import, and student diary validation/statistics.
+- Real-device testing on iOS Safari and Windows browsers remains outstanding.
 
 ## Next acceptance gates
 
