@@ -13,6 +13,9 @@ create table if not exists public.workspace_state (
 
 alter table public.workspace_state enable row level security;
 
+-- PostgREST table access is still constrained by the owner-only RLS policies below.
+grant select, insert, update on public.workspace_state to authenticated;
+
 drop policy if exists workspace_owner_select on public.workspace_state;
 create policy workspace_owner_select on public.workspace_state
   for select to authenticated
