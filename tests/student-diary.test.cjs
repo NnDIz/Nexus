@@ -16,8 +16,8 @@ assert.ok(html.includes('studyEnsureCurrentWeekFromTemplate()'), 'An existing we
 const statsSource=html.match(/function studyStats\(lessons\)\s*\{[\s\S]*?\n\}/);
 const openSource=html.match(/function studyOpenWorkItems\(lessons\)\s*\{[\s\S]*?\n\}/);
 const scheduleSource=html.match(/function studyScheduleIsValid\(item\)\s*\{[\s\S]*?\n\}/);
-const weekSource=html.match(/function studyWeekIsValid\(w\)\s*\{[\s\S]*?\n\}/);
-const entrySource=html.match(/function studyWeekEntryIsValid\(x,weeks\)\s*\{[\s\S]*?\n\}/);\nconst rangeSource=html.match(/function studyRangeDates\(start,end\)\s*\{[\s\S]*?\n\}/);
+const weekSource=html.match(/function studyWeekIsValid\(w\)\{[^\n]+/);
+const entrySource=html.match(/function studyWeekEntryIsValid\(x,weeks\)\{[^\n]+/);\nconst rangeSource=html.match(/function studyRangeDates\(start,end\)\{[^\n]+/);
 const lessonSource=html.match(/function studyLessonIsValid\(item\)\s*\{[\s\S]*?\n\}/);
 assert.ok(statsSource&&openSource&&scheduleSource&&lessonSource&&weekSource&&entrySource&&rangeSource,'Study validation and statistics helpers must exist');
 const context={Array,Number,String,Math};
