@@ -1,82 +1,65 @@
-# Nexus Web Migration
+# Nexus Web — delivery status
 
-## Goal
+## Product boundary
 
-Move the primary Nexus experience from Telegram to a private, responsive web application. Keep the existing C++ bot available until the web replacement is verified. The website may also grow beyond the old bot, but new features must not be mislabeled as old-bot parity.
+Nexus is being developed as a standalone web application and installable PWA. Telegram is not part of the Nexus product, its roadmap, or its target architecture. Existing C++ source files are retained in the repository as historical material only; this project does not depend on a Telegram bot or its runtime.
 
-## Repository audit (2026-12-27)
+## Current implementation
 
-The C++17 source was inspected directly. The old bot's verified behavior is:
+- Responsive single-page web application.
+- Dashboard, diary, calendar, tasks, notes, weather, reminders, finance and projects.
+- Project-linked tasks and cross-module search.
+- Local-first persistence using `localStorage`.
+- Versioned JSON export/import with structure validation.
+- Automatic previous-version snapshot before successful saves, plus manual restore.
+- Storage usage and last-save status in Settings.
+- PWA manifest, app icon and service worker with an offline app-shell cache.
+- GitHub Actions checks for inline JavaScript, service-worker syntax and manifest JSON.
+- GitHub Pages deployment from the isolated `web-migration` branch.
 
-- Weather: city geocoding, current conditions and five-day forecast through Open-Meteo.
-- User preferences: city, weather-notification toggle, notification time and last-notification date.
-- Daily weather notification: the bot checks once per second in its polling loop and sends when the user's enabled time matches; it records one successful delivery per local date.
-- Schedule: month calendar, today's events, lookup by date and multi-step event creation; data is persisted in JSON.
-- Week view is a placeholder.
-- The Reminders, Tasks, Notes and Help menu states are placeholders.
-- Steam, calculator, converter, music, AI and timezone actions are placeholders or explicitly marked as coming soon.
-- The schedule repository has a remove method, but the Telegram schedule flow does not expose a user-facing delete command.
+## Data safety and current limitations
 
-The current web prototype adds a diary, task manager, notes, finance ledger, projects and event deletion. Those are new web capabilities, not migrated implementations from the old bot.
+- Existing app records remain on the device/browser where they were created.
+- The automatic recovery point is stored in the same browser's local storage; it is not an external backup and can be lost if browser site data is cleared.
+- Downloaded JSON backups are the reliable portable copy. Keep them outside the browser.
+- Offline mode caches the app shell. Weather and other network-backed features still require internet.
+- There is not yet authentication or cross-device synchronization.
+- Browser reminders are not guaranteed when the app is closed.
+- The PWA has passed repository-level syntax/manifest checks, but real-device installation and offline behavior still require hands-on testing.
 
-## Migration rules
+## Cloud synchronization foundation
 
-1. Preserve `main` and the old bot while developing on `web-migration`.
-2. Never commit bot tokens, proxy secrets, service-role keys or ignored runtime data.
-3. Do not claim legacy data is migrated. `data/users.txt`, `data/schedule.json` and `data/config.txt` are ignored runtime files and are absent from the repository snapshot.
-4. Port only verified behavior as parity. Label new capabilities as web additions.
-5. Use authenticated, per-user storage with row-level security.
-6. Do not switch production hosting or disable Telegram until acceptance checks pass.
+The repository contains:
+- `supabase/migrations/202612270001_initial_schema.sql`: relational schema with owner-only RLS.
+- `supabase/migrations/202612270002_workspace_state.sql`: one JSONB workspace snapshot per authenticated user, owner-only RLS, 5 MiB limit and optimistic revision checking.
 
-## Target architecture
+The second migration is designed to preserve the current complete Nexus data object during the first cloud-sync release. Neither migration is considered deployed until applied to a real Supabase project and verified.
 
-- Frontend: responsive web application, then installable PWA.
-- Identity and database: Supabase Auth + Postgres + RLS.
-- Server-side jobs: scheduled Edge Function or equivalent for reminders and integrations.
-- Existing C++ code: behavior reference during migration.
-- Static frontend hosting: no personal VPS required for the website itself.
+### Required before enabling cloud sync
 
-## Delivery phases
+1. Create a Supabase project.
+2. Apply migrations in filename order.
+3. Configure the project URL and public anon/publishable key in the frontend build. Never expose a service-role key.
+4. Implement sign-up/sign-in, session restoration and sign-out.
+5. Add initial local-to-cloud import with an explicit conflict/merge decision.
+6. Replace local-only writes with authenticated revision-checked sync.
+7. Test account isolation, stale revisions, offline edits, recovery and multi-device behavior.
 
-### Phase 0 — inventory and safety
-- [x] Create isolated `web-migration` branch.
-- [x] Confirm repository is private and branch is based on `main`.
-- [x] Audit C++ source and distinguish implemented features from menu placeholders.
-- [x] Record the old runtime data formats and migration dependency.
-- [ ] Recover/export old runtime data if a backup is available.
+## Branch and release policy
 
-### Phase 1 — web foundation
-- [x] Create initial responsive web prototype.
-- [x] Add proposed Supabase schema for profiles, schedule, diary, tasks, notes, reminders, finances and projects.
-- [x] Add owner-only RLS policies for all user-owned tables.
-- [ ] Apply migration to an actual Supabase project.
-- [ ] Add sign-in, session handling and protected application access.
-- [ ] Replace localStorage persistence with authenticated database operations.
+- Development continues on `web-migration`.
+- Do not modify `main` or switch production until acceptance tests pass.
+- Do not delete the historical C++ files as part of web development.
+- Never claim cloud sync, server-side notifications or real-device compatibility before they are implemented and tested.
 
-### Phase 2 — feature parity
-- [x] Weather: city selection, current conditions and five-day forecast in web prototype.
-- [x] Schedule: month view, today/date view, create and delete in web prototype.
-- [ ] Confirm parity details against the C++ date/time and validation rules.
-- [ ] Move daily weather notifications from page timers to a server-side scheduler.
-- [ ] Add reliable notification delivery and timezone handling.
-- [ ] Add backup/restore that covers cloud data.
+## Next acceptance gates
 
-### Phase 3 — verification and release
-- [ ] Import old user settings and schedule JSON if recovered.
-- [ ] Test RLS isolation with two separate accounts.
-- [ ] Test CRUD, validation, timezones and daylight-saving transitions.
-- [ ] Test iOS Safari and desktop browsers.
-- [ ] Add automated tests and deployment checks.
-- [ ] Review feature parity and obtain user acceptance before switching the primary entry point.
-
-## Current blockers
-
-- No Supabase project URL or anon key has been provided/configured. The schema is committed but not applied.
-- Legacy runtime data is not present in Git.
-- The frontend still uses browser localStorage.
-- Browser notification timers stop when the page is closed.
-- The web prototype has not passed automated or real-device testing.
-
-## Acceptance criteria
-
-Nexus is ready to replace the bot only when verified old-bot behavior exists in the website, records persist securely and sync across devices, reminders work while the browser is closed, backup/restore is tested, legacy data is imported where available, and mobile/desktop tests pass.
+- [ ] Apply both Supabase migrations to a real project.
+- [ ] Implement and test authentication.
+- [ ] Sync the full workspace with revision conflict handling.
+- [ ] Test migration from local data without overwriting existing cloud records.
+- [ ] Test two separate accounts for RLS isolation.
+- [ ] Test PWA install and offline reload on iOS Safari and desktop browsers.
+- [ ] Implement server-side reminder delivery if notifications while closed are required.
+- [ ] Verify backup restore and export/import on real devices.
+- [ ] User acceptance before any production switch.
