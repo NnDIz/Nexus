@@ -5,6 +5,9 @@ on:
     branches: [web-migration]
     paths:
       - "index.html"
+      - "web/index.html"
+      - "WEB_README.md"
+      - "WEB_MIGRATION.md"
       - "sw.js"
       - "manifest.webmanifest"
       - "tests/**"
@@ -27,6 +30,8 @@ jobs:
       - name: Extract inline JavaScript
         run: |
           node -e "const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];if(!scripts.length)throw new Error('No inline script found');fs.writeFileSync('/tmp/nexus-inline.js',scripts.map(x=>x[1]).join('\\n'));"
+      - name: Verify canonical web entry
+        run: node -e "const fs=require('fs');const s=fs.readFileSync('web/index.html','utf8');if(!s.includes(\"location.replace('../')\"))throw new Error('web/index.html must redirect to the canonical app');"
       - name: Check JavaScript syntax
         run: node --check /tmp/nexus-inline.js
       - name: Check service worker syntax
