@@ -30,5 +30,7 @@ jobs:
         run: node --check /tmp/nexus-inline.js
       - name: Check service worker syntax
         run: node --check sw.js
+      - name: Test local backup history
+        run: node tests/storage-history.test.cjs
       - name: Validate web app manifest
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest JSON is valid')"
