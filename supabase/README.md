@@ -1,31 +1,34 @@
 # Supabase setup for Nexus
 
-The migration in `migrations/202612270001_initial_schema.sql` creates the first database schema. It does **not** connect the frontend or deploy a scheduler.
+The database migrations are applied in numeric filename order. They are a prepared cloud-sync foundation; they do not mean the frontend is already connected.
 
 ## Create the project
 
-1. Create a Supabase project in the user's own Supabase account.
-2. Open **SQL Editor** in that project.
-3. Paste the complete contents of `migrations/202612270001_initial_schema.sql` and run it.
-4. In **Authentication → Providers**, enable the sign-in provider to use for Nexus (email/password is the simplest starting point).
-5. In **Project Settings → API**, copy the Project URL and the public anon/publishable key.
+1. Create a Supabase project in your own Supabase account.
+2. Open **SQL Editor**.
+3. Run the complete contents of `migrations/202612270001_initial_schema.sql`.
+4. Then run `migrations/202612270002_workspace_state.sql`.
+5. In **Authentication → Providers**, enable email/password sign-in (or another provider selected for Nexus).
+6. In **Project Settings → API**, copy the Project URL and the public anon/publishable key.
 
-Do not share or put the service-role/secret key in the browser. The frontend must use only the public key; row-level security is the database boundary.
+Never put a service-role/secret key in browser code or send it in chat. The public key is safe to use with properly configured row-level security.
 
-## What the schema creates
+## Database layout
 
-- `profiles`: display name, city, weather notification preferences and timezone.
-- `schedule_events`: date/time events.
-- `diary_entries`, `tasks`, `notes`, `reminders`, `finance_transactions`, `projects`: the web application's personal modules.
-- Owner-only RLS policies: authenticated users can access only rows whose `user_id` (or profile `id`) matches their authenticated account.
-- A profile is automatically created when a new Auth user is registered.
+- Relational module tables: profiles, schedule events, diary entries, tasks, notes, reminders, finance transactions and projects.
+- `workspace_state`: the full current Nexus workspace as one JSONB document per authenticated user. This preserves existing local data fields without lossy conversion.
+- Owner-only RLS policies restrict each row to its authenticated owner.
+- `save_workspace_state(data, expected_revision)` performs revision-checked writes. If another device has already changed the document, the RPC returns a conflict instead of silently overwriting the newer data.
+- Workspace document size is limited to 5 MiB.
 
 ## Current status
 
-The schema is a committed starting point. It has not been run against a live Supabase project, and the static HTML frontend still uses `localStorage`. Do not assume cloud sync, account login or background notifications work until the integration and tests are completed.
+Neither migration has been applied to a live project, and the frontend still uses browser `localStorage`. No login, cloud sync, conflict UI or server-side reminders are active yet.
 
-To continue the live integration, the required non-secret browser configuration is:
-- Supabase Project URL
-- Supabase public anon/publishable key
+## What is needed to continue
 
-Never send a service-role key. If the project is already created, the user can provide only the Project URL and public anon/publishable key.
+Create the Supabase project and provide only:
+- Project URL
+- Public anon/publishable key
+
+Do not provide a service-role key, database password or personal login credentials. Once the public configuration is available, the frontend can be wired to Supabase Auth and the revision-checked workspace RPC.
