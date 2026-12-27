@@ -146,4 +146,8 @@ function nexusRenderStorageInfo(){const usage=$('storageUsage'),last=$('lastSave
 function clearData(){if(!confirm('Точно удалить все данные Nexus из этого браузера? Это действие нельзя отменить. Сначала скачай резервную копию, если данные нужны.'))return;try{localStorage.removeItem(key);localStorage.removeItem(NEXUS_SNAPSHOT_KEY);localStorage.removeItem(NEXUS_META_KEY);db={};renderAll();nexusRenderStorageInfo();toast('Локальные данные очищены')}catch(e){toast('Не удалось очистить данные: '+e.message)}}
 window.addEventListener('storage',e=>{if(e.key===key&&e.newValue){const incoming=nexusSafeParse(e.newValue);if(nexusValidData(incoming)){db=incoming;renderAll();toast('Данные обновлены в другой вкладке')}}});
 const nexusOriginalNavigate=navigate;navigate=function(v){nexusOriginalNavigate(v);if(v==='settings')nexusRenderStorageInfo()};
-</script></body></html>
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>console.info('Nexus offline mode ready')).catch(err=>console.warn('Nexus offline mode unavailable',err)))}
+</script>
+</body></html>
