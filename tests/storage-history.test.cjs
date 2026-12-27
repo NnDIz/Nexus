@@ -133,10 +133,10 @@ const importContext = {
     if (!['diary','tasks','events','notes','reminders','money','projects','trash','activity'].every(k => data[k] === undefined || Array.isArray(data[k]))) throw new Error('Структура файла не похожа на резервную копию Nexus');
     return data;
   },
-  nexusSaveSnapshot() { this.snapshotCalls = (this.snapshotCalls || 0) + 1; },
-  save() { this.localStorage.setItem(this.key, JSON.stringify(this.db)); return true; },
+  nexusSaveSnapshot() { importContext.snapshotCalls = (importContext.snapshotCalls || 0) + 1; },
+  save() { importLocalStorage.setItem('nexus.web.v1', JSON.stringify(importContext.db)); return true; },
   renderAll() {},
-  toast(message) { this.lastToast = message; },
+  toast(message) { importContext.lastToast = message; },
   FileReader: class { readAsText(file) { this.result = file.content; this.onload(); } },
   JSON, Array, Object, String, Date, console
 };
