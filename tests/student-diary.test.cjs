@@ -21,7 +21,7 @@ const entrySource=html.match(/function studyWeekEntryIsValid\(x,weeks\)\{[^\n]+/
 const rangeSource=html.match(/function studyRangeDates\(start,end\)\{[^\n]+/);
 const lessonSource=html.match(/function studyLessonIsValid\(item\)\s*\{[\s\S]*?\n\}/);
 assert.ok(statsSource&&openSource&&scheduleSource&&lessonSource&&weekSource&&entrySource&&rangeSource,'Study validation and statistics helpers must exist');
-const context={Array,Number,String,Math,Date};
+const context={Array,Number,String,Math,Date,iso:d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 vm.createContext(context);
 vm.runInContext([statsSource[0],openSource[0],scheduleSource[0],lessonSource[0],rangeSource[0],weekSource[0],entrySource[0]].join('\n'),context);
 
