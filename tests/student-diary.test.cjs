@@ -40,4 +40,6 @@ assert.equal(context.studyLessonIsValid({date:'2026-12-28',subject:'Math',attend
 assert.equal(context.studyLessonIsValid({date:'28.12.2026',subject:'Math',attendance:'present'}),false);
 assert.equal(context.studyScheduleIsValid({weekday:1,lessonNo:2,subject:'Math'}),true);
 assert.equal(context.studyScheduleIsValid({weekday:8,lessonNo:2,subject:'Math'}),false);
+assert.equal(context.studyScheduleIsValid({weekday:1,lessonNo:2.5,subject:'Math'}),false);
+assert.equal(context.studyScheduleIsValid({weekday:1,lessonNo:21,subject:'Math'}),false);
 console.log('Nexus student diary tests passed');
