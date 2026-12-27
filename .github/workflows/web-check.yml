@@ -2,7 +2,7 @@ name: Web app checks
 
 on:
   push:
-    branches: [web-migration]
+    branches: [main, web-migration]
     paths:
       - "index.html"
       - "web/index.html"
