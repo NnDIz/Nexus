@@ -358,11 +358,7 @@ try{localStorage.removeItem('nexus.cloud.config.v1');localStorage.removeItem('ne
 if(nexusRecoverStartup()){renderAll();nexusRenderStorageInfo();toast('Nexus восстановил данные из автоматической копии после ошибки хранилища')}
 
 
-</script>
-<script>
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>console.info('Nexus offline mode ready')).catch(err=>console.warn('Nexus offline mode unavailable',err)))}
-</script>
-</body></html>
+
 let studyActiveTab='today',studyEditingEntryId=null;
 function studyShowTab(tab){studyActiveTab=tab;document.querySelectorAll('[data-study-tab]').forEach(b=>b.classList.toggle('active',b.dataset.studyTab===tab));['today','weeks','assignments','results'].forEach(x=>{const el=$('studyPanel'+x[0].toUpperCase()+x.slice(1));if(el)el.classList.toggle('active',x===tab)});studyRender()}
 function studySetToday(){$('studyViewDate').value=iso(new Date());studyShowTab('today')}
@@ -396,3 +392,8 @@ function studyWeekEntryIsValid(x,weeks){weeks=weeks||studyArr('studyWeeks').filt
 function studyEnsureCurrentWeekFromTemplate(){const template=studyArr('studySchedule').filter(studyScheduleIsValid);if(!template.length)return;const today=iso(new Date());if(studyArr('studyWeeks').some(w=>studyWeekIsValid(w)&&w.start<=today&&w.end>=today))return;const monday=new Date(today+'T12:00:00');monday.setDate(monday.getDate()-(monday.getDay()+6)%7);const sunday=new Date(monday);sunday.setDate(monday.getDate()+6);const start=iso(monday),end=iso(sunday),week={id:uid(),title:'Текущая неделя',start,end,created:Date.now()};studyArr('studyWeeks').push(week);studyApplyTemplateToWeek(week,template);save()}
 function studyApplyTemplateToWeek(week,template){let added=0;for(const date of studyRangeDates(week.start,week.end)){const weekday=(new Date(date+'T12:00:00').getDay()+6)%7+1;for(const t of template.filter(x=>Number(x.weekday)===weekday)){if(studyArr('studyWeekEntries').some(x=>x.weekId===week.id&&x.date===date&&Number(x.lessonNo)===Number(t.lessonNo)))continue;studyArr('studyWeekEntries').push({id:uid(),weekId:week.id,date,lessonNo:Number(t.lessonNo),subject:t.subject,start:t.start||'',end:t.end||'',teacher:t.teacher||'',room:t.room||'',homework:'',homeworkDue:'',homeworkStatus:'assigned',workTitle:'',workDue:'',workStatus:'new',notes:'',created:Date.now()});added++}}return added}
 function studyApplyLegacyTemplate(){const template=studyArr('studySchedule').filter(studyScheduleIsValid);if(!template.length)return toast('Старого недельного шаблона нет');let week=studyArr('studyWeeks').find(w=>w.id===$('studyWeekSelect').value);if(!week){studyEnsureCurrentWeekFromTemplate();week=studyArr('studyWeeks').find(w=>w.start<=iso(new Date())&&w.end>=iso(new Date()))}if(!week)return toast('Сначала создай учебную неделю');const added=studyApplyTemplateToWeek(week,template);$('studyWeekSelect').value=week.id;save();studyShowTab('weeks');toast(added?'Добавлено пар: '+added:'В этой неделе пары из шаблона уже есть')}
+</script>
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>console.info('Nexus offline mode ready')).catch(err=>console.warn('Nexus offline mode unavailable',err)))}
+</script>
+</body>
