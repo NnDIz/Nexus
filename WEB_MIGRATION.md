@@ -8,14 +8,18 @@ Nexus is a standalone browser application and installable PWA. Telegram and clou
 
 - Responsive single-page web application.
 - Dashboard, personal diary, student/school diary, calendar, tasks, notes, weather, reminders, finance and projects.
-- Student diary records weekly recurring lessons, lesson topics, attendance and absence reasons, grades, homework and deadlines, new/submitted works, and open-work lists.
+- Student diary is organized around dated weeks and a daily-first landing view. Each week has explicit start/end dates; each lesson is attached to a calendar date, lesson number, time, subject, teacher and room.
+- Each lesson entry can carry its own homework, due date and status, practical/lab work and due date, and additional notes.
+- Separate screens for today's schedule and lesson outcomes, weekly overview, consolidated assignments, and attendance/grade history.
+- Existing recurring weekday timetable templates can be materialized into the current dated week, preserving the previous timetable workflow.
+- Lesson outcomes track topics, attendance and absence reasons, grades, and comments.
 - Project-linked tasks and cross-module search.
 - Local-first persistence in the current browser using `localStorage`.
-- Versioned JSON export/import with structure validation.
+- Versioned JSON export/import with structure validation, including dated study weeks and lesson entries.
 - Automatic previous-version snapshot before successful saves, plus manual restore.
 - Storage usage and last-save status in Settings.
 - PWA manifest, app icon and service worker with an offline app-shell cache.
-- GitHub Actions checks for inline JavaScript, service-worker syntax and manifest JSON.
+- GitHub Actions checks for inline JavaScript, service-worker syntax, manifest JSON, storage/recovery/import, and student diary tests.
 
 ## Data ownership and limitations
 
@@ -35,7 +39,7 @@ The current application uses browser `localStorage` synchronously because the ex
 
 ## Branch and release policy
 
-- The web application is now merged into `main` (PR #2, squash merge).
+- The web application is merged into `main` (PR #2, squash merge).
 - `main` is the canonical application branch; future changes should use pull requests into `main`.
 - Existing C++ source files are retained as historical material; the Telegram bot is excluded from the web product.
 - Never claim real-device compatibility before it is implemented and tested.
@@ -43,12 +47,12 @@ The current application uses browser `localStorage` synchronously because the ex
 ## Current release state
 
 - Student diary and local-first Nexus workspace are merged into `main`.
-- Repository CI passes for JavaScript syntax, service worker, manifest, storage/recovery/import, and student diary validation/statistics.
+- CI checks JavaScript syntax, service worker, manifest, storage/recovery/import, and student diary structure.
 - Real-device testing on iOS Safari and Windows browsers remains outstanding.
 
 ## Next acceptance gates
 
-- [ ] Verify all modules, including student timetable and lesson records, continue to save and reload after browser restart.
+- [ ] Verify all modules, including dated student weeks and lesson records, continue to save and reload after browser restart.
 - [ ] Test JSON export/import on desktop and iOS Safari.
 - [ ] Test PWA install and offline reload on iOS Safari and desktop browsers.
 - [ ] Verify restore behavior with malformed and valid backups.
