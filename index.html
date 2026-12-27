@@ -80,7 +80,31 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 async function loadWeather(){let city=$('cityInput').value.trim()||db.city;if(!city)return toast('Укажи город');$('weatherResult').textContent='Загружаю погоду…';try{let g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(city)+'&count=1&language=ru&format=json').then(r=>r.json());if(!g.results?.length)throw Error('Город не найден');let p=g.results[0],w=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p.latitude+'&longitude='+p.longitude+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=5').then(r=>r.json());db.city=p.name;save();let c=w.current;$('weatherResult').innerHTML='<div class="weather-temp">'+Math.round(c.temperature_2m)+'°</div><h3>'+esc(p.name)+'</h3><p class="muted">Ощущается как '+c.apparent_temperature+'° · влажность '+c.relative_humidity_2m+'% · ветер '+c.wind_speed_10m+' км/ч</p>';let d=w.daily;$('forecastResult').innerHTML=d.time.map((t,i)=>'<div class="item"><div><b>'+new Date(t+'T12:00:00').toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})+'</b><br><small>Осадки: '+d.precipitation_probability_max[i]+'%</small></div><strong>'+Math.round(d.temperature_2m_min[i])+'° / '+Math.round(d.temperature_2m_max[i])+'°</strong></div>').join('');$('homeWeather').textContent=Math.round(c.temperature_2m)+'°';$('homeWeatherDesc').textContent=esc(p.name)+' · ощущается '+c.apparent_temperature+'°';$('weatherCityBadge').textContent=p.name;toast('Погода обновлена')}catch(e){$('weatherResult').textContent='Не удалось загрузить: '+e.message;toast(e.message)}}
 function saveSettings(){db.name=$('userName').value.trim();db.city=$('userCity').value.trim();localStorage.setItem(key,JSON.stringify(db));toast('Настройки сохранены');renderAll()}
 function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='nexus-backup-'+iso(new Date())+'.json';a.click();URL.revokeObjectURL(a.href)}
-function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();toast('Резервная копия импортирована')}catch{toast('Некорректный файл')}};r.readAsText(f)}
+function importData(e){
+ const input=e.target,file=input.files&&input.files[0];if(!file)return;
+ if(file.size>5*1024*1024){toast('Файл резервной копии слишком большой (максимум 5 МБ)');input.value='';return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const previousDb=db,previousRaw=localStorage.getItem(key);
+  try{
+   const imported=nexusDataFromBackup(JSON.parse(reader.result));
+   const next={...imported};
+   ['diary','tasks','events','notes','reminders','money','projects','trash','activity'].forEach(k=>{if(!Array.isArray(next[k]))next[k]=[]});
+   nexusSaveSnapshot();
+   db=next;
+   if(!save()){
+    db=previousDb;
+    if(previousRaw===null)localStorage.removeItem(key);else localStorage.setItem(key,previousRaw);
+    renderAll();
+    return;
+   }
+   toast('Резервная копия импортирована');
+  }catch(error){db=previousDb;toast('Не удалось импортировать: '+(error&&error.message?error.message:'некорректный файл'))}
+  finally{input.value=''}
+ };
+ reader.onerror=()=>{toast('Не удалось прочитать файл');input.value=''};
+ reader.readAsText(file);
+}
 function clearData(){if(confirm('Точно удалить все данные Nexus из этого браузера?')){db={};save();toast('Локальные данные очищены')}}
 function renderHome(){let tasks=arr('tasks').filter(x=>!x.done),events=arr('events').filter(x=>x.date>=iso(new Date()));$('taskCount').textContent=tasks.length;$('diaryCount').textContent=arr('diary').length;$('eventCount').textContent=events.length;$('homeTasks').innerHTML=tasks.slice(0,5).map(x=>'<div class="item"><span>'+esc(x.title)+'</span><small>'+esc(x.due||'')+'</small></div>').join('')||'<div class="empty">Нет активных задач</div>';$('homeDiary').innerHTML=arr('diary').slice(0,4).map(x=>'<div class="item"><div><b>'+esc(x.title)+'</b><br><small>'+esc(x.date)+'</small></div></div>').join('')||'<div class="empty">Дневник пока пуст</div>'}
 function renderAll(){refreshProjectLinkOptions();renderHome();renderDiary();renderTasks();renderNotes();renderCalendar();renderReminders();renderMoney();renderProjects();renderTrash();renderActivity();if(db.name)$('greeting').textContent='С возвращением, '+db.name;$('userName').value=db.name||'';$('userCity').value=db.city||'';$('cityInput').value=db.city||''}
