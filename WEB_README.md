@@ -20,4 +20,4 @@ Clearing site data or the browser profile can remove local records. Keep backups
 
 ## Development
 
-The active development branch is `web-migration`. The Telegram bot and cloud synchronization are not part of this web product.
+The active application and release branch is `main`. Feature work may use short-lived branches and pull requests. The Telegram bot and cloud synchronization are not part of this web product.
