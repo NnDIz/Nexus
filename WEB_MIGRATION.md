@@ -23,7 +23,9 @@ Nexus is being developed as a standalone web application and installable PWA. Te
 - The automatic recovery point is stored in the same browser's local storage; it is not an external backup and can be lost if browser site data is cleared.
 - Downloaded JSON backups are the reliable portable copy. Keep them outside the browser.
 - Offline mode caches the app shell. Weather and other network-backed features still require internet.
-- There is not yet authentication or cross-device synchronization.
+- Supabase authentication UI is implemented (sign-up, sign-in, sign-out, persisted session and refresh-token renewal). It requires a real Supabase project and applied migrations.
+- Manual full-workspace upload/download is implemented with optimistic revision checks. Sync is intentionally user-triggered; local edits are not silently pushed to the cloud.
+- Initial cloud/local selection is explicit. Existing cloud data cannot be overwritten by an unacknowledged stale local revision.
 - Browser reminders are not guaranteed when the app is closed.
 - The PWA has passed repository-level syntax/manifest checks, but real-device installation and offline behavior still require hands-on testing.
 
@@ -40,9 +42,9 @@ The second migration is designed to preserve the current complete Nexus data obj
 1. Create a Supabase project.
 2. Apply migrations in filename order.
 3. Configure the project URL and public anon/publishable key in the frontend build. Never expose a service-role key.
-4. Implement sign-up/sign-in, session restoration and sign-out.
-5. Add initial local-to-cloud import with an explicit conflict/merge decision.
-6. Replace local-only writes with authenticated revision-checked sync.
+4. Enter the project URL and public anon/publishable key in Nexus Settings; register or sign in.
+5. Test explicit local-to-cloud upload and cloud-to-local download against the real project.
+6. Decide whether to add background/automatic synchronization after conflict and offline behavior are accepted.
 7. Test account isolation, stale revisions, offline edits, recovery and multi-device behavior.
 
 ## Branch and release policy
@@ -55,8 +57,9 @@ The second migration is designed to preserve the current complete Nexus data obj
 ## Next acceptance gates
 
 - [ ] Apply both Supabase migrations to a real project.
-- [ ] Implement and test authentication.
-- [ ] Sync the full workspace with revision conflict handling.
+- [x] Implement the frontend authentication flow and session refresh.
+- [x] Implement explicit full-workspace upload/download with revision conflict protection.
+- [ ] Configure and test against a real Supabase project.
 - [ ] Test migration from local data without overwriting existing cloud records.
 - [ ] Test two separate accounts for RLS isolation.
 - [ ] Test PWA install and offline reload on iOS Safari and desktop browsers.
