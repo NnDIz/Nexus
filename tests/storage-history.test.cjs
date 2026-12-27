@@ -50,17 +50,17 @@ const trashContext = {
     projects: [{ id: 'project-1', title: 'Project One' }],
     trash: []
   },
-  arr(k) { return db[k] || (db[k] = []); },
   uid: (() => { let n = 0; return () => 'trash-' + (++n); })(),
   nexusTrashLabel(k, item) { return k + ' · ' + (item.title || item.text || 'entry'); },
   save() { return true; },
   lastToast: '',
-  toast(message) { lastToast = message; },
   refreshTaskProjectOptions() {},
   renderTrash() {},
   confirm() { return true; },
   Date, JSON, Array, Object, String, Number, Math,
 };
+trashContext.arr = k => trashContext.db[k] || (trashContext.db[k] = []);
+trashContext.toast = message => { trashContext.lastToast = message; };
 vm.createContext(trashContext);
 vm.runInContext(html.slice(trashStart, trashEnd), trashContext);
 trashContext.db.tasks.push({ id: 'task-1', title: 'Linked task', projectId: 'project-1' });
