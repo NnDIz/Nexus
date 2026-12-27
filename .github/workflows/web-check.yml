@@ -38,5 +38,7 @@ jobs:
         run: node --check sw.js
       - name: Test storage, trash, restore and backup import
         run: node tests/storage-history.test.cjs
+      - name: Test student diary
+        run: node tests/student-diary.test.cjs
       - name: Validate web app manifest
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest JSON is valid')"
