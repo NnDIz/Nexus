@@ -39,3 +39,46 @@ localStorage.setItem('nexus.web.history.v1', JSON.stringify([{ broken: true }, .
 const filtered = vm.runInContext('nexusReadHistory()', context);
 assert.equal(filtered.length, 4, 'Invalid history entries must be ignored');
 console.log('Nexus local backup history tests passed');
+
+
+const trashStart = html.indexOf('function nexusTrashLabel');
+const trashEnd = html.indexOf('function globalSearchClose()', trashStart);
+assert.ok(trashStart >= 0 && trashEnd > trashStart, 'Trash functions must exist');
+const trashContext = {
+  db: {
+    diary: [], tasks: [], events: [], notes: [], reminders: [], money: [],
+    projects: [{ id: 'project-1', title: 'Project One' }],
+    trash: []
+  },
+  arr(k) { return this.db[k] || (this.db[k] = []); },
+  uid: (() => { let n = 0; return () => 'trash-' + (++n); })(),
+  nexusTrashLabel(k, item) { return k + ' · ' + (item.title || item.text || 'entry'); },
+  save() { return true; },
+  toast(message) { this.lastToast = message; },
+  refreshTaskProjectOptions() {},
+  renderTrash() {},
+  confirm() { return true; },
+  Date, JSON, Array, Object, String, Number, Math,
+};
+vm.createContext(trashContext);
+vm.runInContext(html.slice(trashStart, trashEnd), trashContext);
+trashContext.db.tasks.push({ id: 'task-1', title: 'Linked task', projectId: 'project-1' });
+vm.runInContext("removeItem('projects', 'project-1')", trashContext);
+assert.equal(trashContext.db.projects.length, 0, 'Deleted project must leave active list');
+assert.equal(trashContext.db.tasks[0].projectId, '', 'Linked tasks must be detached while project is in trash');
+assert.equal(trashContext.db.trash.length, 1, 'Deleted project must enter trash');
+const trashId = trashContext.db.trash[0].trashId;
+vm.runInContext("restoreTrashItem('" + trashId + "')", trashContext);
+assert.equal(trashContext.db.projects.length, 1, 'Project must be restored');
+assert.equal(trashContext.db.tasks[0].projectId, 'project-1', 'Project-task link must be restored');
+assert.equal(trashContext.db.trash.length, 0, 'Restored item must leave trash');
+
+trashContext.db.notes.push({ id: 'note-1', title: 'Keep me' });
+vm.runInContext("removeItem('notes', 'note-1')", trashContext);
+assert.equal(trashContext.db.trash.length, 1, 'Ordinary records must enter trash');
+trashContext.db.notes.push({ id: 'note-1', title: 'New conflicting note' });
+const noteTrashId = trashContext.db.trash[0].trashId;
+vm.runInContext("restoreTrashItem('" + noteTrashId + "')", trashContext);
+assert.equal(trashContext.db.trash.length, 1, 'ID collision must not destroy trashed record');
+assert.match(trashContext.lastToast, /ID/);
+console.log('Nexus trash/restore tests passed');
