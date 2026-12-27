@@ -112,3 +112,51 @@ for (const id of ['t2','e2','m2']) {
   assert.ok(projectEvents.some(x=>x.entityId===id&&x.projectId==='p1'), 'Activity must retain project relation for '+id);
 }
 console.log('Nexus project relationship tests passed');
+
+
+const importStart = html.indexOf('function importData(e)');
+const importEnd = html.indexOf('function clearData()', importStart);
+assert.ok(importStart >= 0 && importEnd > importStart, 'Backup import handler must exist');
+const importStorage = new Map([['nexus.web.v1', JSON.stringify({ diary: [{ id: 'keep' }], tasks: [], events: [], notes: [], reminders: [], money: [], projects: [] })]]);
+const importLocalStorage = {
+  getItem: k => importStorage.has(k) ? importStorage.get(k) : null,
+  setItem: (k, v) => importStorage.set(k, String(v)),
+  removeItem: k => importStorage.delete(k)
+};
+const importContext = {
+  db: { diary: [{ id: 'keep' }], tasks: [], events: [], notes: [], reminders: [], money: [], projects: [] },
+  key: 'nexus.web.v1',
+  localStorage: importLocalStorage,
+  nexusDataFromBackup: parsed => {
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Файл должен содержать объект JSON');
+    const data = parsed.app === 'Nexus' && parsed.data ? parsed.data : parsed;
+    if (!['diary','tasks','events','notes','reminders','money','projects','trash','activity'].every(k => data[k] === undefined || Array.isArray(data[k]))) throw new Error('Структура файла не похожа на резервную копию Nexus');
+    return data;
+  },
+  nexusSaveSnapshot() { this.snapshotCalls = (this.snapshotCalls || 0) + 1; },
+  save() { this.localStorage.setItem(this.key, JSON.stringify(this.db)); return true; },
+  renderAll() {},
+  toast(message) { this.lastToast = message; },
+  FileReader: class { readAsText(file) { this.result = file.content; this.onload(); } },
+  JSON, Array, Object, String, Date, console
+};
+vm.createContext(importContext);
+vm.runInContext(html.slice(importStart, importEnd), importContext);
+const inputFor = content => ({ target: { files: [{ content, size: Buffer.byteLength(content), name: 'backup.json' }], value: 'backup.json' } });
+vm.runInContext("importData(" + JSON.stringify(inputFor(JSON.stringify({ diary: [{ id: 'imported' }], tasks: [], events: [], notes: [], reminders: [], money: [], projects: [] }))) + ")", importContext);
+assert.equal(importContext.db.diary[0].id, 'imported', 'Valid backup must be imported');
+assert.equal(importContext.snapshotCalls, 1, 'Current data must be snapshotted before import');
+assert.match(importContext.lastToast, /импортирована/);
+
+const stableBeforeInvalid = importContext.db;
+vm.runInContext("importData(" + JSON.stringify(inputFor(JSON.stringify({ diary: 'not-an-array' }))) + ")", importContext);
+assert.equal(importContext.db, stableBeforeInvalid, 'Malformed backup must not replace current data');
+assert.match(importContext.lastToast, /Структура файла/);
+
+const stableBeforeBadJson = importContext.db;
+vm.runInContext("importData(" + JSON.stringify(inputFor('{broken json')) + ")", importContext);
+assert.equal(importContext.db, stableBeforeBadJson, 'Invalid JSON must not replace current data');
+console.log('Nexus backup import validation tests passed');
+
+const webEntry = fs.readFileSync('web/index.html', 'utf8');
+assert.ok(webEntry.includes("location.replace('../')"), 'Legacy web path must redirect to the canonical app');
