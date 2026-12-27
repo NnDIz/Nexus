@@ -1,0 +1,27 @@
+name: Web app checks
+
+on:
+  push:
+    branches: [web-migration]
+    paths:
+      - "index.html"
+      - ".github/workflows/web-check.yml"
+  pull_request:
+    branches: [web-migration]
+    paths:
+      - "index.html"
+      - ".github/workflows/web-check.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline JavaScript
+        run: |
+          node -e "const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];if(!scripts.length)throw new Error('No inline script found');fs.writeFileSync('/tmp/nexus-inline.js',scripts.map(x=>x[1]).join('\\n'));"
+      - name: Check JavaScript syntax
+        run: node --check /tmp/nexus-inline.js
