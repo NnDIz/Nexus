@@ -7,7 +7,8 @@ Nexus is a standalone browser application and installable PWA. Telegram and clou
 ## Current implementation
 
 - Responsive single-page web application.
-- Dashboard, diary, calendar, tasks, notes, weather, reminders, finance and projects.
+- Dashboard, personal diary, student/school diary, calendar, tasks, notes, weather, reminders, finance and projects.
+- Student diary records weekly recurring lessons, lesson topics, attendance and absence reasons, grades, homework and deadlines, new/submitted works, and open-work lists.
 - Project-linked tasks and cross-module search.
 - Local-first persistence in the current browser using `localStorage`.
 - Versioned JSON export/import with structure validation.
@@ -41,7 +42,7 @@ The current application uses browser `localStorage` synchronously because the ex
 
 ## Next acceptance gates
 
-- [ ] Verify all modules continue to save and reload after browser restart.
+- [ ] Verify all modules, including student timetable and lesson records, continue to save and reload after browser restart.
 - [ ] Test JSON export/import on desktop and iOS Safari.
 - [ ] Test PWA install and offline reload on iOS Safari and desktop browsers.
 - [ ] Verify restore behavior with malformed and valid backups.
