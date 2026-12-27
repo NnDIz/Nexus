@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Nexus — личная система",
+  "short_name": "Nexus",
+  "description": "Личный дневник, задачи, проекты, заметки и финансы.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0a16",
+  "theme_color": "#0d0a16",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}

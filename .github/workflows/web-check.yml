@@ -1,0 +1,44 @@
+name: Web app checks
+
+on:
+  push:
+    branches: [web-migration]
+    paths:
+      - "index.html"
+      - "web/index.html"
+      - "WEB_README.md"
+      - "WEB_MIGRATION.md"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "tests/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/web-check.yml"
+  pull_request:
+    branches: [web-migration]
+    paths:
+      - "index.html"
+      - ".github/workflows/web-check.yml"
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Extract inline JavaScript
+        run: |
+          node -e "const fs=require('fs');const html=fs.readFileSync('index.html','utf8');const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/gi)];if(!scripts.length)throw new Error('No inline script found');fs.writeFileSync('/tmp/nexus-inline.js',scripts.map(x=>x[1]).join('\\n'));"
+      - name: Verify canonical web entry
+        run: node -e "const fs=require('fs');const s=fs.readFileSync('web/index.html','utf8');if(!s.includes(\"location.replace('../')\"))throw new Error('web/index.html must redirect to the canonical app');"
+      - name: Check JavaScript syntax
+        run: node --check /tmp/nexus-inline.js
+      - name: Check service worker syntax
+        run: node --check sw.js
+      - name: Test storage, trash, restore and backup import
+        run: node tests/storage-history.test.cjs
+      - name: Test student diary
+        run: node tests/student-diary.test.cjs
+      - name: Validate web app manifest
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest JSON is valid')"
