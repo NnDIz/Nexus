@@ -1,6 +1,6 @@
 # Nexus Web
 
-The active web prototype is the repository-root `index.html` on branch `web-migration`. The older `web/index.html` is a historical copy and may be out of sync; use the root file as the current prototype.
+The active web prototype is the repository-root `index.html` on branch `web-migration`. `web/index.html` is kept synchronized as a second preview copy; the root file is the canonical source.
 
 ## What is actually in the old Telegram bot
 
