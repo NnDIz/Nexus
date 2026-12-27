@@ -88,15 +88,17 @@ const activityStart = html.indexOf('function nexusActivityLabel');
 const activityEnd = html.indexOf('function renderTrash()', activityStart);
 assert.ok(activityStart >= 0 && activityEnd > activityStart, 'Activity helpers must exist');
 const activityContext = {
-  nexusValidData(value) { return !!value && typeof value === 'object' && !Array.isArray(value) && ['diary','tasks','events','notes','reminders','money','projects','trash','activity'].every(k => value[k] === undefined || Array.isArray(value[k])); },
+  nexusValidData(value) { return !!value && typeof value === 'object' && !Array.isArray(value) && ['diary','tasks','events','notes','reminders','money','projects','trash','activity','studySchedule','studyLessons'].every(k => value[k] === undefined || Array.isArray(value[k])); },
   Date, JSON, Array, Object, Map, Set, String
 };
 vm.createContext(activityContext);
 vm.runInContext(html.slice(activityStart, activityEnd), activityContext);
-const base = {diary:[],tasks:[{id:'t1',title:'Old'}],events:[],notes:[],reminders:[],money:[],projects:[],trash:[],activity:[]};
+const base = {diary:[],tasks:[{id:'t1',title:'Old'}],events:[],notes:[],reminders:[],money:[],projects:[],trash:[],activity:[],studySchedule:[],studyLessons:[]};
 const next = {diary:[{id:'d1',title:'New diary'}],tasks:[{id:'t1',title:'Changed'}],events:[],notes:[],reminders:[],money:[],projects:[],trash:[{trashId:'tr1',kind:'projects',label:'Project · P',item:{id:'p1',title:'P'}}],activity:[]};
 const events = activityContext.nexusBuildActivityEvents(base,next);
 assert.ok(events.some(x=>x.action==='created'&&x.entityId==='d1'), 'New records must be logged');
+const studyEvents = activityContext.nexusBuildActivityEvents(base,{...base,studyLessons:[{id:'s1',subject:'Math',date:'2026-12-28'}]});
+assert.ok(studyEvents.some(x=>x.action==='created'&&x.kind==='studyLessons'&&x.entityId==='s1'), 'Student diary changes must be recorded in activity history');
 assert.ok(events.some(x=>x.action==='updated'&&x.entityId==='t1'), 'Edited records must be logged');
 assert.ok(events.some(x=>x.action==='deleted'&&x.entityId==='t1')===false, 'Existing records must not be logged as deleted');
 const restoreBefore = {...next, trash:[{trashId:'tr2',kind:'notes',label:'Note',item:{id:'n1',title:'N'}}]};
