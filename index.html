@@ -12,6 +12,7 @@
 <div class="navlabel">Рабочее пространство</div><nav class="nav" id="nav">
 <button class="active" data-view="home"><span class="ico">◈</span>Главная</button>
 <button data-view="diary"><span class="ico">▤</span>Дневник</button>
+<button data-view="study"><span class="ico">▦</span>Учёба</button>
 <button data-view="calendar"><span class="ico">▦</span>Календарь</button>
 <button data-view="tasks"><span class="ico">✓</span>Задачи</button>
 <button data-view="notes"><span class="ico">✎</span>Заметки</button>
@@ -32,6 +33,40 @@
 <div class="card span-6"><h2>Последние записи</h2><div class="list" id="homeDiary"></div></div><div class="card span-4"><h2>Активные проекты</h2><div class="big" id="homeProjectCount">0</div><div class="muted">Не завершено</div></div><div class="card span-4"><h2>Просроченные задачи</h2><div class="big" id="homeOverdueCount">0</div><div class="muted">Требуют внимания</div></div><div class="card span-4"><h2>Баланс за месяц</h2><div class="big" id="homeFinanceBalance">0 ₽</div><div class="muted">Доходы минус расходы</div></div>
 </div></section>
 <section class="view" id="diary"><div class="grid"><div class="card span-6"><h2>Новая запись</h2><div class="field"><label>Заголовок</label><input id="diaryTitle" placeholder="Как прошёл день?"></div><div class="field"><label>Запись</label><textarea id="diaryBody" placeholder="Мысли, события, итоги дня..."></textarea></div><div class="row"><div class="field"><label>Дата</label><input id="diaryDate" type="date"></div><div class="field"><label>Настроение</label><select id="diaryMood"><option>🙂 Хорошее</option><option>😐 Нейтральное</option><option>😔 Тяжёлое</option><option>🔥 Заряженное</option></select></div></div><div class="actions"><button class="btn primary" id="diarySaveBtn" onclick="addDiary()">Сохранить запись</button><button class="btn ghost" id="diaryCancelBtn" onclick="resetDiaryForm()" hidden>Отменить</button></div></div><div class="card span-6"><h2>История дневника</h2><div class="field"><input id="diarySearch" placeholder="Поиск по записям..." oninput="renderDiary()"></div><div class="list" id="diaryList"></div></div></div></section>
+<section class="view" id="study">
+<div class="grid">
+<div class="card span-12"><div class="statrow"><div><div class="eyebrow">Учебный процесс</div><h2>Личный учебный дневник</h2><p class="muted">Расписание, занятия, посещаемость, оценки, домашние задания и сданные работы — в одном месте.</p></div><button class="btn ghost" onclick="studySetToday()">Сегодня</button></div>
+<div class="grid" style="margin-top:14px">
+<div class="card span-3"><div class="muted">Занятий записано</div><div class="big" id="studyLessonCount">0</div></div>
+<div class="card span-3"><div class="muted">Средняя оценка</div><div class="big" id="studyAverage">—</div></div>
+<div class="card span-3"><div class="muted">Посещаемость</div><div class="big" id="studyAttendance">—</div></div>
+<div class="card span-3"><div class="muted">Незакрытые работы</div><div class="big" id="studyOpenCount">0</div></div>
+</div></div>
+<div class="card span-6"><h2 id="studyLessonFormTitle">Записать занятие</h2>
+<div class="row"><div class="field"><label>Дата</label><input id="studyDate" type="date"></div><div class="field"><label>Номер пары / урока</label><input id="studyLessonNo" type="number" min="1" max="20" placeholder="1"></div></div>
+<div class="field"><label>Предмет</label><input id="studySubject" list="studySubjectOptions" placeholder="Например, Архитектура аппаратных средств"><datalist id="studySubjectOptions"></datalist></div>
+<div class="field"><label>Тема занятия</label><input id="studyTopic" placeholder="Что проходили сегодня?"></div>
+<div class="row"><div class="field"><label>Посещаемость</label><select id="studyAttendanceStatus"><option value="present">Присутствовал</option><option value="late">Опоздал</option><option value="absent">Отсутствовал</option><option value="excused">Уважительная причина</option></select></div><div class="field"><label>Причина пропуска / комментарий</label><input id="studyAbsenceReason" placeholder="Необязательно"></div></div>
+<div class="row"><div class="field"><label>Оценка</label><input id="studyGrade" placeholder="Например, 5 или 4+" maxlength="8"></div><div class="field"><label>За что оценка</label><input id="studyGradeType" placeholder="Ответ, работа, тест..."></div></div>
+<div class="field"><label>Домашнее задание</label><textarea id="studyHomework" placeholder="Что задали?"></textarea></div>
+<div class="row"><div class="field"><label>Срок сдачи</label><input id="studyHomeworkDue" type="date"></div><div class="field"><label>Статус домашнего задания</label><select id="studyHomeworkStatus"><option value="assigned">Задано</option><option value="in_progress">В работе</option><option value="submitted">Сдано</option></select></div></div>
+<div class="row"><div class="field"><label>Новая / практическая работа</label><input id="studyWorkTitle" placeholder="Название работы"></div><div class="field"><label>Статус работы</label><select id="studyWorkStatus"><option value="new">Новая</option><option value="in_progress">Выполняется</option><option value="submitted">Сдана</option></select></div></div>
+<div class="field"><label>Дополнительные заметки</label><textarea id="studyNotes" placeholder="Что важно запомнить, что нужно переспросить..."></textarea></div>
+<div class="actions"><button class="btn primary" id="studyLessonSaveBtn" onclick="studySaveLesson()">Сохранить занятие</button><button class="btn ghost" id="studyLessonCancelBtn" onclick="studyResetLessonForm()" hidden>Отмена</button></div>
+</div>
+<div class="card span-6"><h2>Недельное расписание</h2>
+<div class="row"><div class="field"><label>День недели</label><select id="studyScheduleDay"><option value="1">Понедельник</option><option value="2">Вторник</option><option value="3">Среда</option><option value="4">Четверг</option><option value="5">Пятница</option><option value="6">Суббота</option><option value="7">Воскресенье</option></select></div><div class="field"><label>Номер урока / пары</label><input id="studyScheduleNo" type="number" min="1" max="20" placeholder="1"></div></div>
+<div class="field"><label>Предмет</label><input id="studyScheduleSubject" placeholder="Название предмета"></div>
+<div class="row"><div class="field"><label>Начало</label><input id="studyScheduleStart" type="time"></div><div class="field"><label>Окончание</label><input id="studyScheduleEnd" type="time"></div></div>
+<div class="row"><div class="field"><label>Преподаватель / учитель</label><input id="studyScheduleTeacher" placeholder="ФИО"></div><div class="field"><label>Кабинет / аудитория</label><input id="studyScheduleRoom" placeholder="Например, 267"></div></div>
+<button class="btn primary" id="studyScheduleSaveBtn" onclick="studySaveSchedule()">Добавить в расписание</button>
+<div class="list" id="studyScheduleList" style="margin-top:14px"></div>
+</div>
+<div class="card span-6"><h2>Незакрытые домашние задания</h2><div class="list" id="studyOpenHomework"></div></div>
+<div class="card span-6"><h2>Новые и незакрытые работы</h2><div class="list" id="studyOpenWorks"></div></div>
+<div class="card span-12"><div class="statrow"><h2>История занятий</h2><input id="studySearch" style="max-width:320px" placeholder="Поиск по предмету и теме..." oninput="studyRender()"></div><div class="list" id="studyLessonList"></div></div>
+<div class="card span-12"><h2>Оценки и посещаемость</h2><div class="list" id="studyGradeList"></div></div>
+</div></section>
 <section class="view" id="calendar"><div class="grid"><div class="card span-8"><div class="statrow"><h2 id="monthTitle">Календарь</h2><div class="actions"><button class="btn ghost" onclick="changeMonth(-1)">←</button><button class="btn ghost" onclick="changeMonth(1)">→</button></div></div><div class="calendar" id="calendarGrid"></div></div><div class="card span-4"><h2>Добавить событие</h2><div class="field"><label>Название</label><input id="eventTitle" placeholder="Важное событие"></div><div class="field"><label>Дата</label><input id="eventDate" type="date"></div><div class="field"><label>Время</label><input id="eventTime" type="time" value="09:00"></div><div class="field"><label>Описание</label><textarea id="eventDesc"></textarea></div><div class="field"><label>Связать с задачей</label><select id="eventTask"><option value="">Без задачи</option></select></div><div class="field"><label>Проект</label><select id="eventProject"><option value="">Без проекта</option></select></div><button class="btn primary" onclick="addEvent()">Сохранить событие</button></div><div class="card span-12"><h2 id="selectedDateTitle">События</h2><div class="list" id="eventList"></div></div></div></section>
 <section class="view" id="tasks"><div class="grid"><div class="card span-4"><h2>Новая задача</h2><div class="field"><label>Название</label><input id="taskTitle" placeholder="Что нужно сделать?"></div><div class="field"><label>Срок</label><input id="taskDue" type="date"></div><div class="field"><label>Приоритет</label><select id="taskPriority"><option value="Обычный">Обычный</option><option value="Важный">Важный</option><option value="Срочный">Срочный</option></select></div><button class="btn primary" onclick="addTask()">Добавить задачу</button></div><div class="card span-8"><h2>Мои задачи</h2><div class="actions"><button class="btn ghost" onclick="taskFilter='all';renderTasks()">Все</button><button class="btn ghost" onclick="taskFilter='active';renderTasks()">Активные</button><button class="btn ghost" onclick="taskFilter='done';renderTasks()">Выполненные</button></div><div class="list" id="taskList" style="margin-top:12px"></div></div></div></section>
 <section class="view" id="notes"><div class="grid"><div class="card span-4"><h2 id="noteFormTitle">Новая заметка</h2><div class="field"><label>Заголовок</label><input id="noteTitle" placeholder="Название заметки"></div><div class="field"><label>Текст</label><textarea id="noteBody" placeholder="Содержание, идеи, ссылки..."></textarea></div><div class="field"><label>Теги через запятую</label><input id="noteTags" placeholder="Nexus, идея, важно"></div><div class="actions"><button class="btn primary" id="noteSaveBtn" onclick="addNote()">Сохранить</button><button class="btn ghost" id="noteCancelBtn" onclick="resetNoteForm()" hidden>Отмена</button></div></div><div class="card span-8"><h2>База заметок</h2><div class="toolbar"><input id="noteSearch" placeholder="Поиск по заголовку, тексту и тегам..." oninput="renderNotes()"><select id="noteViewFilter" onchange="renderNotes()"><option value="active">Актуальные</option><option value="archived">Архив</option><option value="all">Все</option><option value="pinned">Закреплённые</option></select></div><div class="list" id="noteList"></div></div></div></section>
@@ -49,7 +84,7 @@ function save(){try{localStorage.setItem(key,JSON.stringify(db));renderAll();ret
 function arr(k){return db[k]||(db[k]=[])} function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
-function navigate(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Главная',diary:'Дневник',calendar:'Календарь',tasks:'Задачи',notes:'Заметки',weather:'Погода',reminders:'Напоминания',finance:'Финансы',projects:'Проекты',settings:'Настройки'})[v];renderAll();window.scrollTo(0,0)}
+function navigate(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('pageTitle').textContent=({home:'Главная',diary:'Дневник',calendar:'Календарь',tasks:'Задачи',notes:'Заметки',weather:'Погода',reminders:'Напоминания',finance:'Финансы',projects:'Проекты',settings:'Настройки',study:'Учёба'})[v];renderAll();window.scrollTo(0,0)}
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-view]');if(b)navigate(b.dataset.view)});
 function resetDiaryForm(){editingDiaryId=null;$('diaryTitle').value='';$('diaryBody').value='';$('diaryDate').value=iso(new Date());$('diaryMood').selectedIndex=0;$('diarySaveBtn').textContent='Сохранить запись';$('diaryCancelBtn').hidden=true}
 function addDiary(){let title=$('diaryTitle').value.trim(),body=$('diaryBody').value.trim();if(!body&&!title)return toast('Добавь текст или заголовок');let wasEditing=!!editingDiaryId,data={title:title||'Запись без заголовка',body,date:$('diaryDate').value||iso(new Date()),mood:$('diaryMood').value,updated:Date.now()};if(wasEditing){let item=arr('diary').find(x=>x.id===editingDiaryId);if(!item)return resetDiaryForm();Object.assign(item,data)}else arr('diary').unshift({id:uid(),...data,created:Date.now()});if(save()){resetDiaryForm();toast(wasEditing?'Запись обновлена':'Запись сохранена')}}
@@ -89,7 +124,7 @@ function importData(e){
   try{
    const imported=nexusDataFromBackup(JSON.parse(reader.result));
    const next={...imported};
-   ['diary','tasks','events','notes','reminders','money','projects','trash','activity'].forEach(k=>{if(!Array.isArray(next[k]))next[k]=[]});
+   ['diary','tasks','events','notes','reminders','money','projects','trash','activity','studySchedule','studyLessons'].forEach(k=>{if(!Array.isArray(next[k]))next[k]=[]});
    nexusSaveSnapshot();
    db=next;
    if(!save()){
@@ -107,8 +142,107 @@ function importData(e){
 }
 function clearData(){if(confirm('Точно удалить все данные Nexus из этого браузера?')){db={};save();toast('Локальные данные очищены')}}
 function renderHome(){let tasks=arr('tasks').filter(x=>!x.done),events=arr('events').filter(x=>x.date>=iso(new Date()));$('taskCount').textContent=tasks.length;$('diaryCount').textContent=arr('diary').length;$('eventCount').textContent=events.length;$('homeTasks').innerHTML=tasks.slice(0,5).map(x=>'<div class="item"><span>'+esc(x.title)+'</span><small>'+esc(x.due||'')+'</small></div>').join('')||'<div class="empty">Нет активных задач</div>';$('homeDiary').innerHTML=arr('diary').slice(0,4).map(x=>'<div class="item"><div><b>'+esc(x.title)+'</b><br><small>'+esc(x.date)+'</small></div></div>').join('')||'<div class="empty">Дневник пока пуст</div>'}
-function renderAll(){refreshProjectLinkOptions();renderHome();renderDiary();renderTasks();renderNotes();renderCalendar();renderReminders();renderMoney();renderProjects();renderTrash();renderActivity();if(db.name)$('greeting').textContent='С возвращением, '+db.name;$('userName').value=db.name||'';$('userCity').value=db.city||'';$('cityInput').value=db.city||''}
-let now=new Date();$('todayLabel').textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});['diaryDate','eventDate','taskDue','moneyDate','reminderDate'].forEach(id=>$(id).value=iso(now));renderAll();if(db.city)loadWeather();setInterval(checkReminders,15000);
+
+let studyEditingLessonId=null,studyEditingScheduleId=null;
+const STUDY_DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+function studyArr(key){return arr(key)}
+function studyEscape(value){return esc(value==null?'':String(value))}
+function studyDateValue(){return $('studyDate')?.value||iso(new Date())}
+function studyAttendanceLabel(value){return ({present:'Присутствовал',late:'Опоздал',absent:'Отсутствовал',excused:'Уважительная причина'})[value]||'Не отмечено'}
+function studyHomeworkLabel(value){return ({assigned:'Задано',in_progress:'В работе',submitted:'Сдано'})[value]||'Задано'}
+function studyWorkLabel(value){return ({new:'Новая',in_progress:'Выполняется',submitted:'Сдана'})[value]||'Новая'}
+function studyStats(lessons){
+ const rows=Array.isArray(lessons)?lessons:[];
+ const graded=rows.filter(x=>String(x.grade||'').trim());
+ const numeric=graded.map(x=>Number(String(x.grade).replace(',','.'))).filter(Number.isFinite);
+ const counted=rows.filter(x=>['present','late','absent'].includes(x.attendance));
+ const attended=counted.filter(x=>['present','late'].includes(x.attendance)).length;
+ const attendance=counted.length?Math.round(attended/counted.length*100):null;
+ const openHomework=rows.filter(x=>String(x.homework||'').trim()&&x.homeworkStatus!=='submitted').length;
+ const openWorks=rows.filter(x=>String(x.workTitle||'').trim()&&x.workStatus!=='submitted').length;
+ return {total:rows.length,average:numeric.length?Math.round(numeric.reduce((a,b)=>a+b,0)/numeric.length*100)/100:null,attendance,openHomework,openWorks,graded:graded.length};
+}
+function studyOpenWorkItems(lessons){
+ const rows=Array.isArray(lessons)?lessons:[];
+ return rows.filter(x=>(String(x.homework||'').trim()&&x.homeworkStatus!=='submitted')||(String(x.workTitle||'').trim()&&x.workStatus!=='submitted'));
+}
+function studyLessonIsValid(item){
+ return !!item&&typeof item==='object'&&typeof item.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(item.date)&&typeof item.subject==='string'&&item.subject.trim().length>0&&['present','late','absent','excused'].includes(item.attendance);
+}
+function studyScheduleIsValid(item){
+ return !!item&&typeof item==='object'&&Number.isInteger(Number(item.weekday))&&Number(item.weekday)>=1&&Number(item.weekday)<=7&&Number(item.lessonNo)>=1&&typeof item.subject==='string'&&item.subject.trim().length>0;
+}
+function studyResetLessonForm(){
+ studyEditingLessonId=null;
+ ['studyTopic','studyAbsenceReason','studyGrade','studyGradeType','studyHomework','studyWorkTitle','studyNotes'].forEach(id=>$(id).value='');
+ $('studyDate').value=iso(new Date());$('studyLessonNo').value='';$('studySubject').value='';
+ $('studyAttendanceStatus').value='present';$('studyHomeworkDue').value='';$('studyHomeworkStatus').value='assigned';$('studyWorkStatus').value='new';
+ $('studyLessonFormTitle').textContent='Записать занятие';$('studyLessonSaveBtn').textContent='Сохранить занятие';$('studyLessonCancelBtn').hidden=true;
+}
+function studySaveLesson(){
+ const attendance=$('studyAttendanceStatus').value,reason=$('studyAbsenceReason').value.trim(),subject=$('studySubject').value.trim();
+ const item={date:studyDateValue(),lessonNo:$('studyLessonNo').value?Number($('studyLessonNo').value):null,subject,topic:$('studyTopic').value.trim(),attendance,absenceReason:reason,grade:$('studyGrade').value.trim(),gradeType:$('studyGradeType').value.trim(),homework:$('studyHomework').value.trim(),homeworkDue:$('studyHomeworkDue').value,homeworkStatus:$('studyHomeworkStatus').value,workTitle:$('studyWorkTitle').value.trim(),workStatus:$('studyWorkStatus').value,notes:$('studyNotes').value.trim(),updated:Date.now()};
+ if(!studyLessonIsValid(item))return toast('Укажи дату, предмет и корректную посещаемость');
+ if(['absent','excused'].includes(attendance)&&!reason)return toast('Укажи причину отсутствия');
+ if(item.lessonNo!==null&&(!Number.isInteger(item.lessonNo)||item.lessonNo<1||item.lessonNo>20))return toast('Номер урока должен быть от 1 до 20');
+ if(item.homeworkDue&&item.homeworkDue<item.date)return toast('Срок домашнего задания не может быть раньше даты занятия');
+ if(studyEditingLessonId){const old=studyArr('studyLessons').find(x=>x.id===studyEditingLessonId);if(!old)return studyResetLessonForm();Object.assign(old,item)}
+ else studyArr('studyLessons').unshift({id:uid(),...item,created:Date.now()});
+ if(save()){studyResetLessonForm();studyRender();toast('Занятие сохранено')}
+}
+function studyEditLesson(id){
+ const x=studyArr('studyLessons').find(x=>x.id===id);if(!x)return toast('Занятие не найдено');studyEditingLessonId=id;
+ $('studyDate').value=x.date||iso(new Date());$('studyLessonNo').value=x.lessonNo||'';$('studySubject').value=x.subject||'';$('studyTopic').value=x.topic||'';
+ $('studyAttendanceStatus').value=x.attendance||'present';$('studyAbsenceReason').value=x.absenceReason||'';$('studyGrade').value=x.grade||'';$('studyGradeType').value=x.gradeType||'';
+ $('studyHomework').value=x.homework||'';$('studyHomeworkDue').value=x.homeworkDue||'';$('studyHomeworkStatus').value=x.homeworkStatus||'assigned';
+ $('studyWorkTitle').value=x.workTitle||'';$('studyWorkStatus').value=x.workStatus||'new';$('studyNotes').value=x.notes||'';
+ $('studyLessonFormTitle').textContent='Изменить занятие';$('studyLessonSaveBtn').textContent='Сохранить изменения';$('studyLessonCancelBtn').hidden=false;
+ $('studyLessonFormTitle').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function studyDeleteLesson(id){if(!confirm('Удалить запись о занятии?'))return;db.studyLessons=studyArr('studyLessons').filter(x=>x.id!==id);if(save())studyRender()}
+function studySetHomework(id,status){const x=studyArr('studyLessons').find(x=>x.id===id);if(!x)return;x.homeworkStatus=status;x.updated=Date.now();if(save())studyRender()}
+function studySetWork(id,status){const x=studyArr('studyLessons').find(x=>x.id===id);if(!x)return;x.workStatus=status;x.updated=Date.now();if(save())studyRender()}
+function studyResetScheduleForm(){
+ studyEditingScheduleId=null;$('studyScheduleDay').value='1';$('studyScheduleNo').value='';$('studyScheduleSubject').value='';$('studyScheduleStart').value='';$('studyScheduleEnd').value='';$('studyScheduleTeacher').value='';$('studyScheduleRoom').value='';
+ $('studyScheduleSaveBtn').textContent='Добавить в расписание';
+}
+function studySaveSchedule(){
+ const item={weekday:Number($('studyScheduleDay').value),lessonNo:Number($('studyScheduleNo').value),subject:$('studyScheduleSubject').value.trim(),start:$('studyScheduleStart').value,end:$('studyScheduleEnd').value,teacher:$('studyScheduleTeacher').value.trim(),room:$('studyScheduleRoom').value.trim()};
+ if(!studyScheduleIsValid(item))return toast('Укажи день, номер урока и предмет');
+ if(item.start&&item.end&&item.end<=item.start)return toast('Время окончания должно быть позже начала');
+ if(studyEditingScheduleId){const old=studyArr('studySchedule').find(x=>x.id===studyEditingScheduleId);if(!old)return studyResetScheduleForm();Object.assign(old,item)}
+ else studyArr('studySchedule').push({id:uid(),...item});
+ if(save()){studyResetScheduleForm();studyRender();toast('Расписание сохранено')}
+}
+function studyEditSchedule(id){
+ const x=studyArr('studySchedule').find(x=>x.id===id);if(!x)return;studyEditingScheduleId=id;
+ $('studyScheduleDay').value=String(x.weekday);$('studyScheduleNo').value=x.lessonNo;$('studyScheduleSubject').value=x.subject;$('studyScheduleStart').value=x.start||'';$('studyScheduleEnd').value=x.end||'';$('studyScheduleTeacher').value=x.teacher||'';$('studyScheduleRoom').value=x.room||'';
+ $('studyScheduleSaveBtn').textContent='Сохранить изменения';$('studyScheduleSubject').scrollIntoView({behavior:'smooth',block:'center'});
+}
+function studyDeleteSchedule(id){if(!confirm('Удалить урок из расписания?'))return;db.studySchedule=studyArr('studySchedule').filter(x=>x.id!==id);if(save())studyRender()}
+function studySetToday(){$('studyDate').value=iso(new Date());studyRender()}
+function studyRender(){
+ const lessons=studyArr('studyLessons').slice().filter(studyLessonIsValid).sort((a,b)=>b.date.localeCompare(a.date)||(Number(b.lessonNo)||0)-(Number(a.lessonNo)||0));
+ const schedule=studyArr('studySchedule').slice().filter(studyScheduleIsValid).sort((a,b)=>Number(a.weekday)-Number(b.weekday)||Number(a.lessonNo)-Number(b.lessonNo));
+ const stats=studyStats(lessons);
+ $('studyLessonCount').textContent=stats.total;$('studyAverage').textContent=stats.average===null?'—':String(stats.average).replace('.',',');$('studyAttendance').textContent=stats.attendance===null?'—':stats.attendance+'%';$('studyOpenCount').textContent=stats.openHomework+stats.openWorks;
+ const subjects=[...new Set(schedule.map(x=>x.subject).concat(lessons.map(x=>x.subject)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+ $('studySubjectOptions').innerHTML=subjects.map(x=>'<option value="'+studyEscape(x)+'"></option>').join('');
+ $('studyScheduleList').innerHTML=schedule.map(x=>'<div class="item"><div><b>'+STUDY_DAYS[Number(x.weekday)-1]+' · '+x.lessonNo+'. '+studyEscape(x.subject)+'</b><div class="muted">'+studyEscape(x.start||'')+(x.end?'–'+studyEscape(x.end):'')+(x.teacher?' · '+studyEscape(x.teacher):'')+(x.room?' · ауд. '+studyEscape(x.room):'')+'</div></div><div class="actions"><button class="btn" onclick="studyEditSchedule(\''+x.id+'\')">Изменить</button><button class="btn danger" onclick="studyDeleteSchedule(\''+x.id+'\')">Удалить</button></div></div>').join('')||'<div class="empty">Добавь занятия, чтобы собрать недельное расписание</div>';
+ const open=studyOpenWorkItems(lessons);
+ const homework=open.filter(x=>String(x.homework||'').trim()&&x.homeworkStatus!=='submitted');
+ const works=open.filter(x=>String(x.workTitle||'').trim()&&x.workStatus!=='submitted');
+ $('studyOpenHomework').innerHTML=homework.map(x=>'<div class="item"><div><b>'+studyEscape(x.subject)+'</b><p>'+studyEscape(x.homework)+'</p><small>'+studyEscape(x.homeworkDue?'Срок: '+x.homeworkDue:'Без срока')+' · '+studyHomeworkLabel(x.homeworkStatus)+'</small></div><button class="btn" onclick="studySetHomework(\''+x.id+'\',\'submitted\')">Отметить сданным</button></div>').join('')||'<div class="empty">Незакрытых домашних заданий нет</div>';
+ $('studyOpenWorks').innerHTML=works.map(x=>'<div class="item"><div><b>'+studyEscape(x.subject)+'</b><p>'+studyEscape(x.workTitle)+'</p><small>'+studyWorkLabel(x.workStatus)+' · '+studyEscape(x.date)+'</small></div><button class="btn" onclick="studySetWork(\''+x.id+'\',\'submitted\')">Отметить сданной</button></div>').join('')||'<div class="empty">Незакрытых работ нет</div>';
+ const q=($('studySearch')?.value||'').trim().toLowerCase();
+ const filtered=lessons.filter(x=>[x.subject,x.topic,x.homework,x.workTitle,x.notes,x.absenceReason,x.date].join(' ').toLowerCase().includes(q));
+ $('studyLessonList').innerHTML=filtered.map(x=>'<div class="item"><div style="min-width:0"><b>'+studyEscape(x.date)+(x.lessonNo?' · '+x.lessonNo+'. пара':'')+' · '+studyEscape(x.subject)+'</b><div class="muted">'+(x.topic?'Тема: '+studyEscape(x.topic)+' · ':'')+studyAttendanceLabel(x.attendance)+(x.absenceReason?' · Причина: '+studyEscape(x.absenceReason):'')+'</div>'+(x.grade?'<p>Оценка: <b>'+studyEscape(x.grade)+'</b>'+(x.gradeType?' · '+studyEscape(x.gradeType):'')+'</p>':'')+(x.homework?'<p>Д/з: '+studyEscape(x.homework)+' · '+studyHomeworkLabel(x.homeworkStatus)+(x.homeworkDue?' · до '+studyEscape(x.homeworkDue):'')+'</p>':'')+(x.workTitle?'<p>Работа: '+studyEscape(x.workTitle)+' · '+studyWorkLabel(x.workStatus)+'</p>':'')+(x.notes?'<small>'+studyEscape(x.notes)+'</small>':'')+'</div><div class="actions"><button class="btn" onclick="studyEditLesson(\''+x.id+'\')">Изменить</button><button class="btn danger" onclick="studyDeleteLesson(\''+x.id+'\')">Удалить</button></div></div>').join('')||'<div class="empty">Занятий пока нет</div>';
+ const graded=lessons.filter(x=>String(x.grade||'').trim());
+ $('studyGradeList').innerHTML=graded.map(x=>'<div class="item"><div><b>'+studyEscape(x.grade)+' · '+studyEscape(x.subject)+'</b><div class="muted">'+studyEscape(x.date)+(x.gradeType?' · '+studyEscape(x.gradeType):'')+(x.topic?' · '+studyEscape(x.topic):'')+'</div></div></div>').join('')||'<div class="empty">Оценок пока нет. Добавь оценку при записи занятия.</div>';
+}
+
+function renderAll(){refreshProjectLinkOptions();renderHome();renderDiary();studyRender();renderTasks();renderNotes();renderCalendar();renderReminders();renderMoney();renderProjects();renderTrash();renderActivity();if(db.name)$('greeting').textContent='С возвращением, '+db.name;$('userName').value=db.name||'';$('userCity').value=db.city||'';$('cityInput').value=db.city||''}
+let now=new Date();$('todayLabel').textContent=now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'});['diaryDate','eventDate','taskDue','moneyDate','reminderDate','studyDate'].forEach(id=>$(id).value=iso(now));renderAll();if(db.city)loadWeather();setInterval(checkReminders,15000);
 
 let nexusTaskEdit=null,nexusEventEdit=null;
 function nexusAddField(afterId,html){const el=$(afterId);if(el&&!$(html.match(/id="([^"]+)"/)?.[1]))el.insertAdjacentHTML('afterend',html)}
@@ -163,13 +297,13 @@ function restoreTrashItem(trashId){const entry=arr('trash').find(x=>x.trashId===
 function deleteTrashItem(trashId){if(!confirm('Удалить эту запись навсегда? Восстановить её будет нельзя.'))return;const old=arr('trash').slice();db.trash=old.filter(x=>x.trashId!==trashId);if(save())toast('Запись удалена навсегда');else db.trash=old}
 function emptyTrash(){if(!arr('trash').length)return toast('Корзина уже пуста');if(!confirm('Очистить корзину навсегда? Все записи в ней будут удалены без возможности восстановления.'))return;const old=arr('trash').slice();db.trash=[];if(save())toast('Корзина очищена');else db.trash=old}
 function globalSearchClose(){const p=$('globalResults');if(p)p.classList.remove('open')}
-function runGlobalSearch(){const input=$('globalSearch'),panel=$('globalResults');if(!input||!panel)return;const q=input.value.trim().toLowerCase();if(!q){panel.innerHTML='<div class="global-result"><b>Поиск по Nexus</b><small>Задачи, проекты, заметки, дневник, события и финансы</small></div>';panel.classList.add('open');return}const specs=[['tasks','Задача',x=>[x.title,x.description,x.category,x.priority,x.due].join(' ')],['projects','Проект',x=>[x.title,x.desc,x.category,x.status].join(' ')],['notes','Заметка',x=>[x.title,x.body,(x.tags||[]).join(' ')].join(' ')],['diary','Дневник',x=>[x.title,x.body,x.date,x.mood].join(' ')],['events','Событие',x=>[x.title,x.desc,x.date,x.category].join(' ')],['money','Финансы',x=>[x.title,x.category,x.memo,x.date].join(' ')],['reminders','Напоминание',x=>[x.text,x.date,x.time].join(' ')]];let hits=[];for(const [key,label,hay] of specs){for(const x of arr(key)){if(hay(x).toLowerCase().includes(q)){hits.push({key,label,id:x.id,title:x.title||x.text||label,meta:x.date||x.due||x.status||x.category||'',snippet:(x.description||x.body||x.desc||x.memo||'').slice(0,100)})}}}panel.innerHTML=hits.slice(0,30).map(x=>'<button class="global-result" onclick="openGlobalResult(\''+x.key+'\',\''+x.id+'\')"><b>'+esc(x.title)+'</b><small>'+esc(x.label)+(x.meta?' · '+esc(x.meta):'')+(x.snippet?' · '+esc(x.snippet):'')+'</small></button>').join('')||'<div class="global-result">Ничего не найдено</div>';panel.classList.add('open')}
-function openGlobalResult(key,id){const map={tasks:'tasks',projects:'projects',notes:'notes',diary:'diary',events:'calendar',money:'finance',reminders:'reminders'};navigate(map[key]||'home');const field={tasks:'taskSearch',projects:'projectSearch',notes:'noteSearch',diary:'diarySearch',money:'moneySearch'}[key];if(field){$(field).value=$('globalSearch').value;({taskSearch:renderTasks,projectSearch:renderProjects,noteSearch:renderNotes,diarySearch:renderDiary,moneySearch:renderMoney})[field]()}if(key==='events'){const e=arr('events').find(x=>x.id===id);if(e){selectedDate=e.date;renderCalendar()}}globalSearchClose();toast('Открыт раздел: '+({tasks:'задачи',projects:'проекты',notes:'заметки',diary:'дневник',events:'календарь',money:'финансы',reminders:'напоминания'}[key]||key))}
+function runGlobalSearch(){const input=$('globalSearch'),panel=$('globalResults');if(!input||!panel)return;const q=input.value.trim().toLowerCase();if(!q){panel.innerHTML='<div class="global-result"><b>Поиск по Nexus</b><small>Задачи, проекты, заметки, дневник, события и финансы</small></div>';panel.classList.add('open');return}const specs=[['tasks','Задача',x=>[x.title,x.description,x.category,x.priority,x.due].join(' ')],['projects','Проект',x=>[x.title,x.desc,x.category,x.status].join(' ')],['notes','Заметка',x=>[x.title,x.body,(x.tags||[]).join(' ')].join(' ')],['diary','Дневник',x=>[x.title,x.body,x.date,x.mood].join(' ')],['events','Событие',x=>[x.title,x.desc,x.date,x.category].join(' ')],['money','Финансы',x=>[x.title,x.category,x.memo,x.date].join(' ')],['reminders','Напоминание',x=>[x.text,x.date,x.time].join(' ')],['studyLessons','Занятие',x=>[x.subject,x.topic,x.homework,x.workTitle,x.notes,x.date].join(' ')]];let hits=[];for(const [key,label,hay] of specs){for(const x of arr(key)){if(hay(x).toLowerCase().includes(q)){hits.push({key,label,id:x.id,title:x.title||x.text||label,meta:x.date||x.due||x.status||x.category||'',snippet:(x.description||x.body||x.desc||x.memo||'').slice(0,100)})}}}panel.innerHTML=hits.slice(0,30).map(x=>'<button class="global-result" onclick="openGlobalResult(\''+x.key+'\',\''+x.id+'\')"><b>'+esc(x.title)+'</b><small>'+esc(x.label)+(x.meta?' · '+esc(x.meta):'')+(x.snippet?' · '+esc(x.snippet):'')+'</small></button>').join('')||'<div class="global-result">Ничего не найдено</div>';panel.classList.add('open')}
+function openGlobalResult(key,id){const map={tasks:'tasks',projects:'projects',notes:'notes',diary:'diary',events:'calendar',money:'finance',reminders:'reminders',studyLessons:'study'};navigate(map[key]||'home');const field={tasks:'taskSearch',projects:'projectSearch',notes:'noteSearch',diary:'diarySearch',money:'moneySearch'}[key];if(field){$(field).value=$('globalSearch').value;({taskSearch:renderTasks,projectSearch:renderProjects,noteSearch:renderNotes,diarySearch:renderDiary,moneySearch:renderMoney})[field]()}if(key==='events'){const e=arr('events').find(x=>x.id===id);if(e){selectedDate=e.date;renderCalendar()}}globalSearchClose();toast('Открыт раздел: '+({tasks:'задачи',projects:'проекты',notes:'заметки',diary:'дневник',events:'календарь',money:'финансы',reminders:'напоминания',studyLessons:'учёба'}[key]||key))}
 document.addEventListener('click',e=>{if(!e.target.closest('.global-search'))globalSearchClose()});
 
 const NEXUS_SCHEMA_VERSION=2,NEXUS_SNAPSHOT_KEY='nexus.web.snapshot.v1',NEXUS_HISTORY_KEY='nexus.web.history.v1',NEXUS_META_KEY='nexus.web.meta.v1';
 function nexusSafeParse(raw){try{return JSON.parse(raw)}catch{return null}}
-function nexusValidData(value){if(!value||typeof value!=='object'||Array.isArray(value))return false;const arrays=['diary','tasks','events','notes','reminders','money','projects','trash','activity'];return arrays.every(k=>value[k]===undefined||Array.isArray(value[k]))}
+function nexusValidData(value){if(!value||typeof value!=='object'||Array.isArray(value))return false;const arrays=['diary','tasks','events','notes','reminders','money','projects','trash','activity','studySchedule','studyLessons'];return arrays.every(k=>value[k]===undefined||Array.isArray(value[k]))}
 function nexusDataFromBackup(parsed){if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))throw new Error('Файл должен содержать объект JSON');const data=parsed.app==='Nexus'&&parsed.data?parsed.data:parsed;if(!nexusValidData(data))throw new Error('Структура файла не похожа на резервную копию Nexus');return data}
 function nexusReadHistory(){const value=nexusSafeParse(localStorage.getItem(NEXUS_HISTORY_KEY)||'[]');return Array.isArray(value)?value.filter(x=>x&&x.app==='Nexus'&&nexusValidData(x.data)&&typeof x.savedAt==='string').slice(0,4):[]}
 function nexusSaveSnapshot(){try{const previous=localStorage.getItem(key);if(!previous)return;const parsed=nexusSafeParse(previous);if(!nexusValidData(parsed))return;const stamp=new Date().toISOString(),entry={app:'Nexus',schemaVersion:NEXUS_SCHEMA_VERSION,savedAt:stamp,data:parsed},raw=JSON.stringify(entry);if(raw.length<=1500000)localStorage.setItem(NEXUS_SNAPSHOT_KEY,raw);else if($('backupStatus'))$('backupStatus').textContent='Последняя автокопия пропущена: база слишком большая. Скачай резервную копию вручную.';if(raw.length>350000)return;let history=nexusReadHistory();const legacy=nexusSafeParse(localStorage.getItem(NEXUS_SNAPSHOT_KEY)||'');if(!history.length&&legacy&&nexusValidData(legacy.data)&&JSON.stringify(legacy.data)!==JSON.stringify(parsed))history=[legacy];if(history[0]&&JSON.stringify(history[0].data)===JSON.stringify(parsed))return;history.unshift(entry);history=history.slice(0,4);localStorage.setItem(NEXUS_HISTORY_KEY,JSON.stringify(history))}catch(e){console.warn('Nexus snapshot/history unavailable',e)}}
