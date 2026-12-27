@@ -5,7 +5,10 @@ Nexus is a standalone personal workspace that runs in your browser.
 ## Features
 
 - Dashboard, personal diary, dedicated student/school diary, calendar, tasks, notes, weather and reminders.
-- Student diary: weekly timetable, lesson logs, topics, attendance and absence reasons, grades, homework/deadlines, submitted work and open-work tracking.
+- Student diary organized by dated study weeks: the current-day view opens first, each week has explicit start/end dates, and each lesson is tied to a specific date and time.
+- Each scheduled lesson can contain its own teacher, room, homework and deadline, practical/lab work and due date, and notes.
+- Separate views for today's timetable, weekly planning, all assignments, and attendance/grades.
+- Existing recurring weekday timetable templates can be copied into a dated week.
 - Finance and project tracking.
 - Search across workspace modules.
 - Local browser storage: no account or cloud service required.
