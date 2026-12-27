@@ -3,22 +3,26 @@ const vm=require('vm');
 const assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 
-for (const id of ['studyDate','studyLessonNo','studySubject','studyTopic','studyAttendanceStatus','studyAbsenceReason','studyGrade','studyGradeType','studyHomework','studyHomeworkDue','studyHomeworkStatus','studyWorkTitle','studyWorkStatus','studyNotes','studyScheduleDay','studyScheduleSubject','studyScheduleStart','studyScheduleEnd','studyLessonList','studyOpenHomework','studyOpenWorks']) {
+for (const id of ['studyViewDate','studyTodaySchedule','studyTodayResults','studyWeekTitle','studyWeekStart','studyWeekEnd','studyWeekSelect','studyWeeksList','studyWeekOverview','studyEntryDate','studyEntryNo','studyEntrySubject','studyEntryStart','studyEntryEnd','studyEntryHomework','studyEntryWork','studyAssignmentsList','studyAllLessons','studyDate','studyLessonNo','studySubject','studyTopic','studyAttendanceStatus','studyAbsenceReason','studyGrade','studyGradeType','studyNotes']) {
   assert.ok(html.includes('id="'+id+'"'), 'Student diary control must exist: '+id);
 }
-for (const fn of ['studySaveLesson','studySaveSchedule','studyStats','studyOpenWorkItems','studyRender','studyEditLesson','studySetHomework','studySetWork']) {
+for (const fn of ['studySaveLesson','studySaveEntry','studyCreateWeek','studyStats','studyOpenWorkItems','studyRender','studyEditLesson','studySetHomework','studySetWork','studyWeekIsValid','studyWeekEntryIsValid','studyEnsureCurrentWeekFromTemplate','studyShowTab']) {
   assert.ok(html.includes('function '+fn+'('), 'Student diary function must exist: '+fn);
 }
-assert.ok(html.includes("'studySchedule','studyLessons'"), 'Student diary arrays must be validated and preserved in backups');
+assert.ok(html.includes("'studySchedule','studyLessons','studyWeeks','studyWeekEntries'"), 'Dated weeks and lesson entries must be validated and preserved in backups');
+assert.ok(html.includes('studyShowTab(\'today\')'), 'Opening the study tab must show the current-day view');
+assert.ok(html.includes('studyEnsureCurrentWeekFromTemplate()'), 'An existing weekly timetable must be materialized for the current dated week');
 
 const statsSource=html.match(/function studyStats\(lessons\)\s*\{[\s\S]*?\n\}/);
 const openSource=html.match(/function studyOpenWorkItems\(lessons\)\s*\{[\s\S]*?\n\}/);
 const scheduleSource=html.match(/function studyScheduleIsValid\(item\)\s*\{[\s\S]*?\n\}/);
+const weekSource=html.match(/function studyWeekIsValid\(w\)\s*\{[\s\S]*?\n\}/);
+const entrySource=html.match(/function studyWeekEntryIsValid\(x,weeks=[\s\S]*?\)\s*\{[\s\S]*?\n\}/);
 const lessonSource=html.match(/function studyLessonIsValid\(item\)\s*\{[\s\S]*?\n\}/);
-assert.ok(statsSource&&openSource&&scheduleSource&&lessonSource,'Study validation and statistics helpers must exist');
+assert.ok(statsSource&&openSource&&scheduleSource&&lessonSource&&weekSource&&entrySource,'Study validation and statistics helpers must exist');
 const context={Array,Number,String,Math};
 vm.createContext(context);
-vm.runInContext([statsSource[0],openSource[0],scheduleSource[0],lessonSource[0]].join('\n'),context);
+vm.runInContext([statsSource[0],openSource[0],scheduleSource[0],lessonSource[0],weekSource[0],entrySource[0]].join('\n'),context);
 
 const stats=context.studyStats([
  {grade:'5',attendance:'present',homework:'Read',homeworkStatus:'assigned',workTitle:'Lab',workStatus:'new'},
@@ -38,6 +42,11 @@ assert.equal(context.studyOpenWorkItems([
 ]).length,2);
 assert.equal(context.studyLessonIsValid({date:'2026-12-28',subject:'Math',attendance:'present'}),true);
 assert.equal(context.studyLessonIsValid({date:'28.12.2026',subject:'Math',attendance:'present'}),false);
+assert.equal(context.studyWeekIsValid({id:'w1',start:'2026-12-28',end:'2027-01-03'}),true);
+assert.equal(context.studyWeekIsValid({id:'w2',start:'2026-12-28',end:'2027-01-10'}),false,'A study week cannot exceed seven days');
+const validWeek={id:'w1',start:'2026-12-28',end:'2027-01-03'};
+assert.equal(context.studyWeekEntryIsValid({id:'e1',weekId:'w1',date:'2026-12-28',lessonNo:1,subject:'Math'},[validWeek]),true);
+assert.equal(context.studyWeekEntryIsValid({id:'e2',weekId:'w1',date:'2027-01-04',lessonNo:1,subject:'Math'},[validWeek]),false,'A lesson must fall inside its assigned week');
 assert.equal(context.studyScheduleIsValid({weekday:1,lessonNo:2,subject:'Math'}),true);
 assert.equal(context.studyScheduleIsValid({weekday:8,lessonNo:2,subject:'Math'}),false);
 assert.equal(context.studyScheduleIsValid({weekday:1,lessonNo:2.5,subject:'Math'}),false);
