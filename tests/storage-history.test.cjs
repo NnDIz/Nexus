@@ -105,4 +105,10 @@ const restoreEvents = activityContext.nexusBuildActivityEvents(restoreBefore,res
 assert.ok(restoreEvents.some(x=>x.action==='restored'&&x.entityId==='n1'), 'Restores must be logged');
 const permanentEvents = activityContext.nexusBuildActivityEvents(restoreBefore,{...restoreBefore,trash:[]});
 assert.ok(permanentEvents.some(x=>x.action==='permanently_deleted'), 'Permanent deletion must be logged');
-console.log('Nexus activity log tests passed');
+const projectBefore = {diary:[],tasks:[],events:[],notes:[],reminders:[],money:[],projects:[{id:'p1',title:'Project'}],trash:[],activity:[]};
+const projectAfter = {...projectBefore,tasks:[{id:'t2',title:'Task',projectId:'p1'}],events:[{id:'e2',title:'Event',projectId:'p1',taskId:'t2'}],money:[{id:'m2',title:'Cost',projectId:'p1'}]};
+const projectEvents = activityContext.nexusBuildActivityEvents(projectBefore,projectAfter);
+for (const id of ['t2','e2','m2']) {
+  assert.ok(projectEvents.some(x=>x.entityId===id&&x.projectId==='p1'), 'Activity must retain project relation for '+id);
+}
+console.log('Nexus project relationship tests passed');
