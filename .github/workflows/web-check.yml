@@ -52,6 +52,8 @@ jobs:
           const nav=fs.readFileSync("nexus-workspaces.js","utf8");
           for(const workspace of ["personal","study","projects","finance","system"]) if(!nav.includes("id:\x27"+workspace+"\x27")) throw new Error("Missing workspace: "+workspace);
           if(!html.includes("./nexus-workspaces.js")) throw new Error("Nexus 3 workspace layer is not linked");
+          if(!nav.includes("nexus.activeWorkspace") || !nav.includes("nexus.activeView")) throw new Error("Workspace context persistence is missing");
+          if(nav.includes("buttons.forEach(b=>b.addEventListener('click'")) throw new Error("Duplicate sidebar navigation handler detected");
           if(!html.includes("home-launcher-grid") || !html.includes("homeLauncherTitle")) throw new Error("Command Center workspace launcher is missing");
           if(!css.includes(".home-launch-card") || !css.includes("@media(max-width:520px)")) throw new Error("Responsive Command Center launcher styles are missing");
           console.log("Nexus 3 workspace architecture and responsive visual system are present");'
