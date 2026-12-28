@@ -1,5 +1,5 @@
-const CACHE_NAME='nexus-shell-v3';
-const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./nexus-v2.css?v=3.1','./nexus-workspaces.js'];
+const CACHE_NAME='nexus-shell-v4';
+const SHELL=['./','./index.html','./manifest.webmanifest','./icon.svg','./nexus-v2.css?v=3.2','./nexus-workspaces.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('nexus-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',event=>{
