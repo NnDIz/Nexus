@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="Nexus — личная операционная система для учёбы, задач, заметок, финансов и проектов.">
 <link rel="stylesheet" href="./nexus-v2.css">
 <meta name="theme-color" content="#090812"><title>Nexus — Personal OS</title>
 <style>
@@ -13,20 +13,24 @@
 </style></head>
 <body><div class="shell">
 <aside class="side"><div class="brand"><div class="logo">N</div><div><strong>NEXUS</strong><small>PERSONAL OPERATING SYSTEM</small></div></div>
-<div class="navlabel">Рабочее пространство</div><nav class="nav" id="nav">
-<button class="active" data-view="home"><span class="ico">◈</span>Главная</button>
-<button data-view="diary"><span class="ico">▤</span>Дневник</button>
-<button data-view="study"><span class="ico">▦</span>Учёба</button>
-<button data-view="calendar"><span class="ico">▦</span>Календарь</button>
-<button data-view="tasks"><span class="ico">✓</span>Задачи</button>
-<button data-view="notes"><span class="ico">✎</span>Заметки</button>
-<button data-view="weather"><span class="ico">☼</span>Погода</button>
-<button data-view="reminders"><span class="ico">◷</span>Напоминания</button>
-<button data-view="finance"><span class="ico">₽</span>Финансы</button>
-<button data-view="projects"><span class="ico">▣</span>Проекты</button>
-<button data-view="settings"><span class="ico">⚙</span>Настройки</button></nav>
-<div class="sidefoot">Nexus Web · ранняя версия<br>Данные хранятся в этом браузере</div></aside>
-<main class="main"><header class="top"><div><div class="eyebrow">Personal workspace</div><h1 id="pageTitle">Главная</h1></div><div class="top-tools"><div class="global-search"><input id="globalSearch" type="search" placeholder="Поиск по всему Nexus…" autocomplete="off" oninput="runGlobalSearch()" onfocus="runGlobalSearch()"><div class="global-results" id="globalResults"></div></div><div class="date" id="todayLabel"></div></div></header>
+<div class="navlabel">Личное пространство</div><nav class="nav" id="nav" aria-label="Основная навигация">
+<div class="navlabel nav-group-label">Обзор</div>
+<button class="active" data-view="home"><span class="ico" aria-hidden="true">◈</span>Главная</button>
+<div class="navlabel nav-group-label">Планирование</div>
+<button data-view="diary"><span class="ico" aria-hidden="true">▤</span>Дневник</button>
+<button data-view="study"><span class="ico" aria-hidden="true">▦</span>Учёба</button>
+<button data-view="calendar"><span class="ico" aria-hidden="true">▦</span>Календарь</button>
+<button data-view="tasks"><span class="ico" aria-hidden="true">✓</span>Задачи</button>
+<button data-view="reminders"><span class="ico" aria-hidden="true">◷</span>Напоминания</button>
+<div class="navlabel nav-group-label">Ресурсы</div>
+<button data-view="notes"><span class="ico" aria-hidden="true">✎</span>Заметки</button>
+<button data-view="finance"><span class="ico" aria-hidden="true">₽</span>Финансы</button>
+<button data-view="projects"><span class="ico" aria-hidden="true">▣</span>Проекты</button>
+<button data-view="weather"><span class="ico" aria-hidden="true">☼</span>Погода</button>
+<div class="navlabel nav-group-label">Система</div>
+<button data-view="settings"><span class="ico" aria-hidden="true">⚙</span>Настройки</button></nav>
+<div class="sidefoot"><strong>NEXUS 2.0</strong><br>Personal Operating System<br><span>Локальные данные · резервные копии в настройках</span></div></aside>
+<main class="main"><header class="top"><div class="page-heading"><div class="eyebrow">NEXUS / PERSONAL WORKSPACE</div><h1 id="pageTitle">Главная</h1></div><div class="top-tools"><div class="global-search"><input id="globalSearch" type="search" placeholder="Поиск по всему Nexus…" aria-label="Поиск по всему Nexus" autocomplete="off" oninput="runGlobalSearch()" onfocus="runGlobalSearch()"><div class="global-results" id="globalResults"></div></div><div class="date" id="todayLabel"></div></div></header>
 <section class="view active" id="home"><div class="grid">
 <div class="card span-8"><div class="eyebrow">Сегодня</div><h2 id="greeting">Добро пожаловать в Nexus</h2><p class="muted">Твоя личная система — записи, планы и проекты в одном месте.</p><div class="actions"><button class="btn primary" onclick="navigate('diary')">＋ Запись в дневник</button><button class="btn" onclick="navigate('tasks')">＋ Новая задача</button></div></div>
 <div class="card span-4"><div class="statrow"><h2>Погода</h2><span class="pill" id="weatherCityBadge">город не задан</span></div><div class="big" id="homeWeather">—</div><div class="muted" id="homeWeatherDesc">Открой раздел погоды</div></div>
