@@ -398,5 +398,6 @@ function studyApplyLegacyTemplate(){const template=studyArr('studySchedule').fil
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).then(()=>console.info('Nexus offline mode ready')).catch(err=>console.warn('Nexus offline mode unavailable',err)))}
 </script>
+<script src="./nexus-workspaces.js"></script>
 </body>
 </html>
