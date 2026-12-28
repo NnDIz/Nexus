@@ -6,6 +6,7 @@ on:
     paths:
       - "index.html"
       - "nexus-v2.css"
+      - "nexus-workspaces.js"
       - "web/index.html"
       - "WEB_README.md"
       - "WEB_MIGRATION.md"
@@ -19,6 +20,8 @@ on:
     paths:
       - "index.html"
       - "nexus-v2.css"
+      - "nexus-workspaces.js"
+      - "sw.js"
       - ".github/workflows/web-check.yml"
 
 jobs:
@@ -39,9 +42,9 @@ jobs:
           node -e 'const fs=require("fs");
           const html=fs.readFileSync("index.html","utf8");
           const css=fs.readFileSync("nexus-v2.css","utf8");
-          if(!html.includes("nexus-v2.css?v=3.1") || html.indexOf("nexus-v2.css?v=3.1") < html.lastIndexOf("</"+"style>")) throw new Error("Nexus visual system must load after legacy inline styles");
+          if(!html.includes("nexus-v2.css?v=3.2") || html.indexOf("nexus-v2.css?v=3.2") < html.lastIndexOf("</"+"style>")) throw new Error("Nexus visual system must load after legacy inline styles");
           const sw=fs.readFileSync("sw.js","utf8");
-          if(!sw.includes("nexus-shell-v3") || !sw.includes("nexus-v2.css?v=3.1")) throw new Error("Nexus UI cache was not invalidated");
+          if(!sw.includes("nexus-shell-v4") || !sw.includes("nexus-v2.css?v=3.2")) throw new Error("Nexus UI cache was not invalidated");
           
           for(const selector of [".nav-group-label",".diary-entry",".study-kpi","@media(max-width:850px)"]) {
             if(!css.includes(selector)) throw new Error("Missing visual system rule: "+selector);
@@ -49,6 +52,10 @@ jobs:
           const nav=fs.readFileSync("nexus-workspaces.js","utf8");
           for(const workspace of ["personal","study","projects","finance","system"]) if(!nav.includes("id:\x27"+workspace+"\x27")) throw new Error("Missing workspace: "+workspace);
           if(!html.includes("./nexus-workspaces.js")) throw new Error("Nexus 3 workspace layer is not linked");
+          if(!nav.includes("nexus.activeWorkspace") || !nav.includes("nexus.activeView")) throw new Error("Workspace context persistence is missing");
+          if(nav.includes("buttons.forEach(b=>b.addEventListener('click'")) throw new Error("Duplicate sidebar navigation handler detected");
+          if(!html.includes("home-launcher-grid") || !html.includes("homeLauncherTitle")) throw new Error("Command Center workspace launcher is missing");
+          if(!css.includes(".home-launch-card") || !css.includes("@media(max-width:520px)")) throw new Error("Responsive Command Center launcher styles are missing");
           console.log("Nexus 3 workspace architecture and responsive visual system are present");'
       - name: Check JavaScript syntax
         run: |

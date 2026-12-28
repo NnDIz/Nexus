@@ -48,13 +48,14 @@
     tabs.querySelectorAll('button').forEach(b=>{
       const selected=b.dataset.workspace===w.id;
       b.classList.toggle('active',selected);
-      b.setAttribute('aria-current',selected?'page':'false');
+      b.setAttribute('aria-pressed',String(selected));
     });
     context.innerHTML='<span>'+w.eyebrow+'</span><strong>'+w.label+'</strong><small>'+(w.id==='home'?'Общая картина и быстрый доступ':'Отдельное пространство · '+w.views.length+' '+(w.views.length===1?'раздел':'раздела'))+'</small>';
     if(originalNavigate)originalNavigate(target);
     activeView=target;
     document.body.dataset.workspace=w.id;
     document.querySelector('.page-heading .eyebrow').textContent=w.eyebrow;
+    try{localStorage.setItem('nexus.activeWorkspace',w.id);localStorage.setItem('nexus.activeView',target)}catch(_){}
   }
   window.navigate=function(view){
     const w=byView[view]||definitions[0];
@@ -64,8 +65,14 @@
     const button=e.target.closest('[data-workspace]');
     if(button)setWorkspace(button.dataset.workspace);
   });
-  buttons.forEach(b=>b.addEventListener('click',()=>setWorkspace(byView[b.dataset.view].id,b.dataset.view)));
-  const initial=document.querySelector('.view.active')?.id||'home';
-  setWorkspace((byView[initial]||definitions[0]).id,initial);
+  // The existing delegated #nav click handler already calls window.navigate().
+  // A second per-button handler would render every navigation twice.
+  let savedWorkspace='',savedView='';
+  try{savedWorkspace=localStorage.getItem('nexus.activeWorkspace')||'';savedView=localStorage.getItem('nexus.activeView')||''}catch(_){}
+  const fallback=document.querySelector('.view.active')?.id||'home';
+  const savedDefinition=definitions.find(w=>w.id===savedWorkspace);
+  const initialView=savedDefinition&&savedDefinition.views.includes(savedView)?savedView:fallback;
+  const initialWorkspace=(byView[initialView]||definitions[0]).id;
+  setWorkspace(initialWorkspace,initialView);
   window.nexusWorkspace={get active(){return activeWorkspace},get view(){return activeView},go:setWorkspace};
 })();
