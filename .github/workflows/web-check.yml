@@ -39,7 +39,10 @@ jobs:
           node -e 'const fs=require("fs");
           const html=fs.readFileSync("index.html","utf8");
           const css=fs.readFileSync("nexus-v2.css","utf8");
-          if(!html.includes("./nexus-v2.css")) throw new Error("Nexus 2.0 stylesheet is not linked");
+          if(!html.includes('nexus-v2.css?v=3.1') || html.indexOf('nexus-v2.css?v=3.1') < html.lastIndexOf('</style>')) throw new Error("Nexus visual system must load after legacy inline styles");
+          const sw=fs.readFileSync("sw.js","utf8");
+          if(!sw.includes("nexus-shell-v3") || !sw.includes("nexus-v2.css?v=3.1")) throw new Error("Nexus UI cache was not invalidated");
+          
           for(const selector of [".nav-group-label",".diary-entry",".study-kpi","@media(max-width:850px)"]) {
             if(!css.includes(selector)) throw new Error("Missing visual system rule: "+selector);
           }
