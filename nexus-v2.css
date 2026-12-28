@@ -312,3 +312,27 @@ body[data-workspace="personal"] #diary>.grid,body[data-workspace="personal"] #ca
 body[data-workspace="projects"] #projects>.grid,body[data-workspace="finance"] #finance>.grid{align-items:start}
 @media(max-width:850px){.workspace-switcher{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 17px;padding:4px;gap:4px}.workspace-switcher::-webkit-scrollbar{display:none}.workspace-tab{flex:0 0 auto;padding:9px 14px;font-size:11px}.workspace-context{gap:9px;margin-bottom:16px;padding-bottom:11px}.workspace-context strong{font-size:17px}.workspace-context small{display:none}}
 @media(min-width:851px){.workspace-switcher{max-width:max-content;min-width:min(100%,650px)}.workspace-tab{min-width:88px}}
+
+
+/* Command Center home — operational launch surface */
+.home-command-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:22px;margin:0 0 20px;padding:24px 26px;border:1px solid rgba(174,148,255,.2);border-radius:20px;background:radial-gradient(ellipse at 86% 0,rgba(132,94,226,.2),transparent 44%),linear-gradient(120deg,rgba(29,24,49,.96),rgba(14,13,25,.92));box-shadow:0 18px 48px rgba(0,0,0,.18)}
+.home-command-intro h2{margin:7px 0 4px;color:#f5f0ff;font-size:clamp(23px,3vw,32px);font-weight:680;letter-spacing:-.055em}
+.home-command-intro p{margin:0;color:#9e97b2;font-size:13px}
+.home-command-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.home-launcher{margin-top:24px}
+.home-launcher-heading{display:flex;align-items:end;justify-content:space-between;margin-bottom:13px}
+.home-launcher-heading h2{font-size:18px;letter-spacing:-.04em;margin:4px 0}
+.home-launcher-heading p{font-size:12px;color:#8f88a6;margin:0}
+.home-launcher-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}
+.home-launch-card{display:flex;align-items:center;gap:11px;min-width:0;min-height:84px;padding:14px 13px;text-align:left;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,rgba(25,22,42,.82),rgba(14,13,25,.9));color:var(--text);box-shadow:0 10px 28px rgba(0,0,0,.12);transition:transform .2s,border-color .2s,background .2s}
+.home-launch-card:hover{transform:translateY(-3px);border-color:rgba(177,150,255,.34);background:linear-gradient(145deg,rgba(42,32,68,.9),rgba(17,15,30,.96))}
+.home-launch-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.home-launch-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:12px;background:rgba(157,124,239,.13);border:1px solid rgba(173,146,255,.16);color:#c4adff;font-size:17px}
+.home-launch-card>span:nth-child(2){display:grid;gap:3px;min-width:0}
+.home-launch-card strong{font-size:12px;font-weight:680;color:#eee9fb}
+.home-launch-card small{font-size:10px;line-height:1.4;color:#8f88a6}
+.home-launch-arrow{margin-left:auto;color:#8e7ab9;font-size:16px;opacity:.7}
+@media(max-width:1100px){.home-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:850px){.home-command-intro{align-items:flex-start;flex-direction:column;padding:20px}.home-command-actions{justify-content:flex-start}.home-launcher-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.home-launcher-grid{grid-template-columns:1fr}.home-launch-card{min-height:72px}.home-command-actions{width:100%}.home-command-actions .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){.home-launch-card{transition:none}.home-launch-card:hover{transform:none}}
