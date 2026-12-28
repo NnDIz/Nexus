@@ -11,7 +11,7 @@
 /* Structured student diary */
 .study-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}.study-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.study-tabs button.active{background:linear-gradient(135deg,#8b5cf6,#6d28d9);border-color:transparent}.study-panel{display:none}.study-panel.active{display:block}.study-day{display:grid;grid-template-columns:90px minmax(0,1fr);gap:14px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#0e0c18;margin:9px 0}.study-time{font-weight:700;color:#c7b5ff}.study-entry{border-left:2px solid var(--accent);padding-left:12px;min-width:0}.study-entry p{margin:7px 0}.study-entry-meta{font-size:12px;color:var(--muted)}.study-weekdays{display:grid;gap:12px}.study-weekday{border:1px solid var(--line);border-radius:13px;padding:14px;background:#0e0c18}.study-weekday h3{margin:0 0 9px}.study-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.study-form-grid .wide{grid-column:1/-1}.study-assignment{display:flex;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:11px;background:#0e0c18}.study-assignment small{color:var(--muted)}.study-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.study-kpi{padding:14px;border:1px solid var(--line);border-radius:12px;background:#0e0c18}.study-kpi .big{font-size:25px}@media(max-width:600px){.study-day{grid-template-columns:1fr;gap:5px}.study-form-grid{grid-template-columns:1fr}.study-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
-<link rel="stylesheet" href="./nexus-v2.css?v=3.1">
+<link rel="stylesheet" href="./nexus-v2.css?v=3.2">
 </head>
 <body><div class="shell">
 <aside class="side"><div class="brand"><div class="logo">N</div><div><strong>NEXUS</strong><small>PERSONAL OPERATING SYSTEM</small></div></div>
@@ -39,7 +39,7 @@
   <div class="home-command-actions"><button class="btn primary" onclick="navigate('tasks')">＋ Новая задача</button><button class="btn" onclick="navigate('diary')">＋ Запись в дневник</button></div>
 </div>
 <div class="grid">
-<div class="card span-8"><div class="eyebrow">Сегодня</div><h2 id="greeting">Добро пожаловать в Nexus</h2><p class="muted">Твоя личная система — записи, планы и проекты в одном месте.</p><div class="actions"><button class="btn primary" onclick="navigate('diary')">＋ Запись в дневник</button><button class="btn" onclick="navigate('tasks')">＋ Новая задача</button></div></div>
+<div class="card span-8"><div class="eyebrow">Сегодня</div><h2 id="greeting">Добро пожаловать в Nexus</h2><p class="muted">Твоя личная система — записи, планы и проекты в одном месте.</p></div></div>
 <div class="card span-4"><div class="statrow"><h2>Погода</h2><span class="pill" id="weatherCityBadge">город не задан</span></div><div class="big" id="homeWeather">—</div><div class="muted" id="homeWeatherDesc">Открой раздел погоды</div></div>
 <div class="card span-4"><h2>Активные задачи</h2><div class="big" id="taskCount">0</div><div class="muted">Осталось выполнить</div></div>
 <div class="card span-4"><h2>Записи дневника</h2><div class="big" id="diaryCount">0</div><div class="muted">Сохранено в Nexus</div></div>
